@@ -383,6 +383,10 @@ def build_entry(p, source, marker, url, cache):
         if not date:
             raise RuntimeError(f"DateCounts=yes, but no date in $VER '{ver}'")
         out.append('DateCounts=yes')
+    if p.get('CheckMD5', '').lower() == 'yes':
+        # the MD5 of the Check file as it is in the archive: CaffeineOSDT 5.6.3+ compares the installed
+        # file with it when the version text is the same (see sources.txt)
+        out.append(f'CheckMD5={hashlib.md5(check_bytes).hexdigest()}')
     out.append(f"SourceHash={p['_hash']}")
     return out
 

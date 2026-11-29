@@ -30,6 +30,11 @@
 #                          5.6.0+; older versions ignore the line). For programs whose
 #                          betas keep the number and change only the date. Without it the
 #                          date counts only when both sides carry a git id (Build=).
+#   CheckMD5=yes           the catalog also gets the MD5 of the Check file. CaffeineOSDT 5.6.3+
+#                          offers the catalog's build ("UPDATE (other build)") when the installed
+#                          file has the same version number and date but is another file; older
+#                          versions ignore the line. Only for programs whose author ships new
+#                          builds under an unchanged $VER: another file is not proof of a newer one.
 #
 # Version strings: the number is the first blank-separated digit.digit token of the Check
 # file's $VER; since CaffeineOSDT 5.6.0 it may start with "v" (AmiMSX: "v4.9"). On 5.5.2 and
@@ -196,6 +201,7 @@ Prerelease=yes
 Tag=v*
 Asset=AmiPart-*.lha
 ReadmeFile=FEATURES.txt
+CheckMD5=yes
 Archive=lha
 File=AmiPart > SYS:Tools/AmiPart
 File=FEATURES.txt > SYS:Docs/AmiPart/FEATURES.txt
