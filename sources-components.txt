@@ -1,0 +1,23 @@
+# sources-components.txt - the CaffeineOS components: CaffeineOS's own programs, shown on the
+# CaffeineOS tab of CaffeineOSDT 5.7.0+ (Show: Components). Same format as sources.txt (see
+# there); tools/build_catalog.py turns it into components.txt. CaffeineOSDT 5.6.x and older read
+# only catalog.txt, so CaffeineOSDT's own entry stays in sources.txt too.
+# The file is ISO-8859-1 (Amiga drawer names such as LOCALE:Catalogs/español/).
+
+[Program:CaffeineOSDT]
+Category=System
+Description=CaffeineOSDT, the CaffeineOS Download Tool (this program); a new version is used from its next start
+GitHub=pcotter72/caffeineos-catalog
+Tag=caffeineosdt-*
+Asset=CaffeineOSDT-*.lha
+ReadmeFile=WhatsNew.txt
+Archive=lha
+File=CaffeineOSDT > SYS:System/CaffeineOSDT
+File=CaffeineOSDT.readme > SYS:System/CaffeineOSDT.readme
+File=Catalogs/deutsch/CaffeineOSDT.catalog > LOCALE:Catalogs/deutsch/CaffeineOSDT.catalog
+File=Catalogs/polski/CaffeineOSDT.catalog > LOCALE:Catalogs/polski/CaffeineOSDT.catalog
+File=Catalogs/italiano/CaffeineOSDT.catalog > LOCALE:Catalogs/italiano/CaffeineOSDT.catalog
+File=Catalogs/espanol/CaffeineOSDT.catalog > LOCALE:Catalogs/español/CaffeineOSDT.catalog
+File=Catalogs/portugues/CaffeineOSDT.catalog > LOCALE:Catalogs/português/CaffeineOSDT.catalog
+File=Catalogs/francais/CaffeineOSDT.catalog > LOCALE:Catalogs/français/CaffeineOSDT.catalog
+Check=SYS:System/CaffeineOSDT

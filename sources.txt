@@ -1,5 +1,7 @@
 # sources.txt - what the CaffeineOS catalog offers.
 #
+# The file is ISO-8859-1 (Amiga drawer names such as LOCALE:Catalogs/español/).
+#
 # One [Program:Name] section per program. The scheduled GitHub Action runs
 # tools/build_catalog.py, which turns this file into catalog.txt.
 #
@@ -23,6 +25,9 @@
 #   Readme=URL             readme shown by CaffeineOSDT's "Show README" (optional)
 #   ReadmeFile=path        or: a readme inside the archive, published under readmes/
 #                          (Aminet entries get the package's .readme automatically)
+#   Requires=b1,b2*         CaffeineOS builds (ENV:CaffeineOSVER) the entry is for, a trailing * = every
+#                          build starting so; other builds show "not for this CaffeineOS build"
+#                          (CaffeineOSDT 5.7.0+; meant for sources-components.txt)
 #   AllowScript=yes        only for entries that are meant to replace a script
 #                          (s bit); CaffeineOSDT 5.3.1+ refuses that otherwise,
 #                          because scripts are often CaffeineOS's own
@@ -236,4 +241,10 @@ ReadmeFile=WhatsNew.txt
 Archive=lha
 File=CaffeineOSDT > SYS:System/CaffeineOSDT
 File=CaffeineOSDT.readme > SYS:System/CaffeineOSDT.readme
+File=Catalogs/deutsch/CaffeineOSDT.catalog > LOCALE:Catalogs/deutsch/CaffeineOSDT.catalog
+File=Catalogs/polski/CaffeineOSDT.catalog > LOCALE:Catalogs/polski/CaffeineOSDT.catalog
+File=Catalogs/italiano/CaffeineOSDT.catalog > LOCALE:Catalogs/italiano/CaffeineOSDT.catalog
+File=Catalogs/espanol/CaffeineOSDT.catalog > LOCALE:Catalogs/español/CaffeineOSDT.catalog
+File=Catalogs/portugues/CaffeineOSDT.catalog > LOCALE:Catalogs/português/CaffeineOSDT.catalog
+File=Catalogs/francais/CaffeineOSDT.catalog > LOCALE:Catalogs/français/CaffeineOSDT.catalog
 Check=SYS:System/CaffeineOSDT
