@@ -1,0 +1,45 @@
+================================================================================
+CAFFEINEOSDT v5.6.5 - RELEASE NOTES
+================================================================================
+Release Date: December 1, 2026
+Version String: $VER: CaffeineOSDT 5.6.5 (01.12.2026)
+
+A new CaffeineOSDT is shown when the program starts:
+- Right after the window opens the software catalog is loaded quietly (up to
+  5.6.4 only when the Software tab was opened). No requester when it cannot be
+  loaded; the catalog download has a connection timeout of 20 seconds
+  (aget TIMEOUTSECONDS 20), so a machine without a network does not wait for
+  the TCP stack's own timeout.
+- If the catalog has an entry [Program:CaffeineOSDT] that is newer than the
+  installed SYS:System/CaffeineOSDT (its Check= file), a requester asks:
+     A new CaffeineOSDT is available.
+     Installed: ...  Available: ...
+     It is used from the next start of CaffeineOSDT.
+     [Install now] [What's new] [Later]
+  "What's new" shows the entry's Readme= (MultiView) and asks again; without a
+  Readme= the button is left out.
+- Install now: downloaded, MD5-checked, the old file backed up and replaced
+  like any catalog program (Restore Previous works). The running program goes
+  on; the new one is used from the next start. A program loaded from disk keeps
+  no file open (RKRM AmigaDOS, LoadSeg: loading ends at the end of the file and
+  closes it), so the file can be replaced while it runs; tested on the A1200.
+- Later: remembered for that version in ENV: and ENVARC:CaffeineOSDT_Later
+  ("<version> <date>"); no requester for it again, but the status line says
+  "CaffeineOSDT <version> is available - Software tab" at every start and the
+  Software tab lists it as UPDATE. A newer version asks again.
+- The Software tab does not load the catalog a second time.
+- A manual install of the CaffeineOSDT entry from the Software tab adds
+  "The new CaffeineOSDT is used from its next start." to its message.
+
+Older versions (5.5.2 - 5.6.4) see the CaffeineOSDT entry only in the Software
+tab (as UPDATE), and can install it from there.
+
+Tested (01.12.2026) on an Amiga 1200 with a PiStorm (Emu68, OS 3.9), started
+from its icon (WBRun), test catalog with a fake 5.6.6: requester, What's new,
+Later remembered, no requester the next time with the status line, Install now,
+replacing the running file itself, the next start finds it OK; the real catalog
+over the network at start (tools/t565/t565_a1200.txt).
+
+NOT TESTED: no network at start; OS 3.1 / 3.2; the A600.
+
+Size: 97860 bytes, CRC32 3D7A7435 (5.6.4: 96208).
