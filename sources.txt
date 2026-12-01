@@ -221,3 +221,19 @@ Aminet=util/libs/IdentifyUsr
 Archive=lha
 File=Identify/libs/identify.library > SYS:Libs/identify.library
 Check=SYS:Libs/identify.library
+
+# CaffeineOSDT itself. It is released in THIS repository: tag caffeineosdt-<version>, asset
+# CaffeineOSDT-<version>.lha (program, icon, readme, WhatsNew.txt). CaffeineOSDT 5.6.5+ asks at
+# start when this entry is newer than SYS:System/CaffeineOSDT; older versions list it in the
+# Software tab. A new version is used from its next start.
+[Program:CaffeineOSDT]
+Category=System
+Description=CaffeineOSDT, the CaffeineOS Download Tool (this program); a new version is used from its next start
+GitHub=pcotter72/caffeineos-catalog
+Tag=caffeineosdt-*
+Asset=CaffeineOSDT-*.lha
+ReadmeFile=WhatsNew.txt
+Archive=lha
+File=CaffeineOSDT > SYS:System/CaffeineOSDT
+File=CaffeineOSDT.readme > SYS:System/CaffeineOSDT.readme
+Check=SYS:System/CaffeineOSDT
