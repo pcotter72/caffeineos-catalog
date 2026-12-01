@@ -201,6 +201,7 @@ Prerelease=yes
 Tag=v*
 Asset=AmiPart-*.lha
 ReadmeFile=FEATURES.txt
+DateCounts=yes
 CheckMD5=yes
 Archive=lha
 File=AmiPart > SYS:Tools/AmiPart
