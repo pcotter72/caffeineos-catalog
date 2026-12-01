@@ -1,45 +1,78 @@
 ================================================================================
-CAFFEINEOSDT v5.6.5 - RELEASE NOTES
+CAFFEINEOSDT v5.7.0 - RELEASE NOTES
 ================================================================================
 Release Date: December 1, 2026
-Version String: $VER: CaffeineOSDT 5.6.5 (01.12.2026)
+Version String: $VER: CaffeineOSDT 5.7.0 (01.12.2026)
+Contains 5.6.6 (never released on its own).
 
-A new CaffeineOSDT is shown when the program starts:
-- Right after the window opens the software catalog is loaded quietly (up to
-  5.6.4 only when the Software tab was opened). No requester when it cannot be
-  loaded; the catalog download has a connection timeout of 20 seconds
-  (aget TIMEOUTSECONDS 20), so a machine without a network does not wait for
-  the TCP stack's own timeout.
-- If the catalog has an entry [Program:CaffeineOSDT] that is newer than the
-  installed SYS:System/CaffeineOSDT (its Check= file), a requester asks:
-     A new CaffeineOSDT is available.
-     Installed: ...  Available: ...
-     It is used from the next start of CaffeineOSDT.
-     [Install now] [What's new] [Later]
-  "What's new" shows the entry's Readme= (MultiView) and asks again; without a
-  Readme= the button is left out.
-- Install now: downloaded, MD5-checked, the old file backed up and replaced
-  like any catalog program (Restore Previous works). The running program goes
-  on; the new one is used from the next start. A program loaded from disk keeps
-  no file open (RKRM AmigaDOS, LoadSeg: loading ends at the end of the file and
-  closes it), so the file can be replaced while it runs; tested on the A1200.
-- Later: remembered for that version in ENV: and ENVARC:CaffeineOSDT_Later
-  ("<version> <date>"); no requester for it again, but the status line says
-  "CaffeineOSDT <version> is available - Software tab" at every start and the
-  Software tab lists it as UPDATE. A newer version asks again.
-- The Software tab does not load the catalog a second time.
-- A manual install of the CaffeineOSDT entry from the Software tab adds
-  "The new CaffeineOSDT is used from its next start." to its message.
+The window keeps its size (5.6.6)
+- A long text no longer widens the window. The Information fields, the status
+  line and the Server Path fields are made with MUIA_Text_SetMin FALSE (as the
+  Software tab's fields were): MUI made the window as wide as the longest text,
+  e.g. The Butcher's Description widened it from 573 to 881 pixels, and a long
+  status text from 565 to 634 (measured with a debug build on the A600).
+- During a download "Stop Download" takes the place of the About / Show README
+  / Download... row, and the progress bar - with the status text inside it -
+  the place of the status line (two MUI page groups). Up to 5.6.5 both were
+  extra rows: MUI made the window taller for them and never smaller again.
 
-Older versions (5.5.2 - 5.6.4) see the CaffeineOSDT entry only in the Software
-tab (as UPDATE), and can install it from there.
+The Updates tab is now the CaffeineOS tab (5.7.0)
+- At the top: Installed Version (ENV:CaffeineOSVER) and Show = System updates
+  or Components.
+- System updates: the server folder of the CaffeineOS updates, as before.
+- Components: CaffeineOS's own programs from components.txt in the catalog
+  repository (https://raw.githubusercontent.com/pcotter72/caffeineos-catalog/
+  main/components.txt), with the same list, details and buttons as the
+  Software tab (Install / Update Selected, Install All Updates, Restore
+  Previous, Show README, Download...). catalog.txt and components.txt share
+  Installed.db and the backup drawers.
+- A component entry may say Requires=<CaffeineOS builds>: comma separated
+  names of ENV:CaffeineOSVER, a name ending in * matches every build starting
+  so (CaffeineOS_Storm_9318_prev_*). On any other build the entry shows "not
+  for this CaffeineOS build" and cannot be installed (Install is disabled, and
+  the install refuses it).
+- CaffeineOSDT itself is a component: the question at start (Install now /
+  What's new / Later, since 5.6.5) uses components.txt. 5.7.0 ignores the
+  CaffeineOSDT entry of catalog.txt, which stays there for CaffeineOSDT 5.6.x
+  and older (they read only catalog.txt).
+- ENV:CaffeineOSDT_Components = another list, as ENV:CaffeineOSDT_Catalog for
+  the Software tab (tests).
 
-Tested (01.12.2026) on an Amiga 1200 with a PiStorm (Emu68, OS 3.9), started
-from its icon (WBRun), test catalog with a fake 5.6.6: requester, What's new,
-Later remembered, no requester the next time with the status line, Install now,
-replacing the running file itself, the next start finds it OK; the real catalog
-over the network at start (tools/t565/t565_a1200.txt).
+Languages (5.7.0)
+- English (built in), Deutsch, Polski, Italiano, Espanol, Portugues (Brazilian
+  wording), Francais: CaffeineOSDT.catalog in LOCALE:Catalogs/<language>/
+  (or PROGDIR:Catalogs/<language>/). Chosen from the most active countries on
+  the CaffeineOS server (addresses active per day, 6 Oct - 30 Nov 2026).
+- 205 texts: tabs, buttons, labels, status texts and requesters. The log file
+  stays English; the About box too.
+- Polski is ISO-8859-2: it is used only when ENV:LocaleFonts/current is not
+  ISO-8859-1 (the system fonts are on the Polish letters), else English - as
+  CAOSWelcome does.
+- locale.library is opened by the program (V38); without it, English.
+- locale.library keeps catalogs in memory. So that a new CaffeineOSDT never
+  meets an older catalog with other texts under the same numbers (seen in a
+  test, shifted texts), the text numbers never change (new texts are added at
+  the end) and the catalog is opened with OC_Version 1 (exact match); a text
+  whose placeholders change raises that version.
+- ENV:CaffeineOSDT_Language = the language for a test, without changing the
+  Locale preferences.
+- The translations are written by Claude and NOT yet checked by native
+  speakers.
 
-NOT TESTED: no network at start; OS 3.1 / 3.2; the A600.
+Tests (an Amiga 600 with a PiStorm (Emu68), OS 3.2, from RAM:)
+- 5.6.6: The Butcher selected and downloaded (10 MB): window 573 x 566 at every
+  step (5.6.5: 881 wide); Quake_Quoth.lha (57 MB) stopped after 8 s with Stop
+  Download: partial file deleted, aget gone, buttons and status line back.
+- 5.7.0 with a test components.txt (tools/t570): CaffeineOSDT OK, a test
+  component for every 9318 preview installed into RAM: (MD5, backup, record),
+  one for another build shown "not for this CaffeineOS build" with Install
+  disabled; Software tab 15 programs (CaffeineOSDT no longer there); window
+  width unchanged when switching the CaffeineOS tab's view.
+- Languages: German (all views), French, Italian, Spanish, Portuguese and
+  Polish (Software tab, tools/t570/lang_shots.py); Polish both ways of the
+  font check. Not tested: OS 3.9.
 
-Size: 97860 bytes, CRC32 3D7A7435 (5.6.4: 96208).
+Build: m68k-amigaos-gcc 6.5.0b (amiga6), -m68040 -O2 -fno-peephole2.
+Texts: tools/msgs_en.py + msgs_<language>.py -> python -I tools/mkcat.py
+(checks placeholders, charsets, gadget keys; builds and reads back the
+catalogs with FlexCat) -> cdt_strings.h/.c, catalogs/, build/Catalogs/.
