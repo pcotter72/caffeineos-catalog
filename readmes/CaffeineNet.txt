@@ -1,0 +1,358 @@
+                            C a f f e i n e N e t
+                                 version 3.0
+
+                CaffeineOS network settings in one window
+                       by Pedro Cotter, 02.12.2026
+
+============================================================================
+
+ CONTENTS
+
+    1. What it does
+    2. Requirements
+    3. Installation
+    4. Quick start
+    5. The pages
+    6. Save, restart, start and stop
+    7. Files and variables it writes
+    8. Other files it uses
+    9. Languages
+   10. Updates
+   11. Troubleshooting
+   12. History
+   13. Copyright
+
+============================================================================
+
+ 1. WHAT IT DOES
+ ---------------
+
+ CaffeineNet sets up the network of CaffeineOS: the TCP/IP stack, the
+ network device, Wi-Fi, addresses and names, network drives, the clock
+ from the internet, and the remote control agent. It also starts and
+ stops the network and measures its speed.
+
+ It uses the files and scripts of CaffeineOS. It is not made for other
+ systems.
+
+============================================================================
+
+ 2. REQUIREMENTS
+ ---------------
+
+  - CaffeineOS with its network scripts (chapter 8)
+  - a 68040 or better; Emu68 and WinUAE (set to 68040) are fine
+  - MUI 3.8 or newer (muimaster.library V19)
+  - a screen of 720 x 576 or larger, with the fonts of CaffeineOS
+  - for other languages than English: locale.library V38 or newer
+  - for updates: CaffeineOSDT 5.7.1 or newer in SYS:System
+
+============================================================================
+
+ 3. INSTALLATION
+ ---------------
+
+ CaffeineOSDT installs the program and the catalogs and leaves the icon
+ you have alone. By hand:
+
+    CaffeineNet, CaffeineNet.info     to SYS:Prefs
+    Catalogs/<language>/...           to LOCALE:Catalogs (chapter 9)
+
+ The program must not have the "s" protection bit. In a Shell:
+
+    Protect SYS:Prefs/CaffeineNet rwed
+
+ Program and catalogs must be of the same version. With an older catalog
+ the window is English.
+
+============================================================================
+
+ 4. QUICK START
+ --------------
+
+ Wi-Fi:
+
+    1. Page Connection: choose the Wi-Fi device.
+    2. Page Wi-Fi: press Scan, double-click your network, type the
+       password.
+    3. Press Save and let it restart the network. If the network was
+       off: press Start network.
+
+ Cable:
+
+    1. Page Connection: choose the LAN device.
+    2. Press Save and let it restart the network.
+
+ "Test connection" then tells you whether the router, the internet and
+ the name server answer.
+
+============================================================================
+
+ 5. THE PAGES
+ ------------
+
+ Connection
+
+    TCP/IP stack      lwIP (the default), Miami or RoadShow.
+    Network device    the devices that are in DEVS:Networks.
+                      Both choices take effect when you press Save.
+    Status            what C:netsummary says about the network.
+    Check             looks again.
+    Test connection   also asks the router, the internet and the name
+                      server.
+    Start network     starts the network now.
+    Stop network      stops it. A program that still uses the network can
+                      prevent this; you are told so.
+    Speed test        download and upload from a server of the list, with
+                      1 to 8 connections at the same time. "Automatic"
+                      takes the server that answers fastest. The test
+                      uses the internet and moves as much data as it can.
+
+ Wi-Fi
+
+    Scan              lists the networks in range; double-click one.
+    Network name      also for a hidden network; tick "Hidden network".
+    Security          WPA/WPA2, WEP or open.
+    Password          the saved password is never shown. An empty field
+                      keeps it. "Show" shows what you type.
+    Country           decides which channels the Wi-Fi chip may use. If none
+                      was saved yet, the country of the Amiga's Locale
+                      settings is selected; Save on this page writes it.
+
+ TCP/IP
+
+    The page belongs to the stack chosen on the Connection page.
+    lwIP              host name, domain, name servers, the name.local
+                      answer and up to four announced services.
+    RoadShow          domain, name servers and their order.
+    Interface         automatic address (DHCP) or a fixed one, for lwIP
+                      and RoadShow. Empty fields use the defaults.
+    Miami             has its own settings: press "Stack settings...".
+
+ Options
+
+    Start the network when the Amiga boots
+    Check for CaffeineOS updates when online (this is the check for
+                      CaffeineOS, not the one of chapter 10)
+    Time server       the clock is set from it at every network start.
+                      Test only asks for the time; "Set clock now" sets
+                      the clock.
+    Windows/Samba     the share for SMBFS, which Directory Opus uses.
+
+ Shares
+
+    Network drives with smb2-handler. New, Delete, Mount, Unmount, and
+    Test server, which looks whether the server answers. New drives are
+    saved in SYS:Storage/DOSDrivers. "Save the password as a hash" keeps
+    the password itself out of the file; the hash alone still opens the
+    share, so keep the file private.
+
+ Agent
+
+    amiagent lets another computer control this Amiga over the network.
+    It is off until you turn it on. Whoever knows the token can run any
+    command on this Amiga: use it only in your own network and never
+    forward its port.
+
+============================================================================
+
+ 6. SAVE, RESTART, START AND STOP
+ --------------------------------
+
+ Your settings are written when you press Save, and only the pages you
+ changed. When the running network needs a restart for a change, you are
+ asked; "Later" keeps the network as it is until its next start. Close
+ with unsaved changes asks too.
+
+ A restart writes what happened to T:Network-apply.log.
+
+ In WinUAE the network is the emulator's own. Stack, device, Start and
+ Stop are therefore switched off there.
+
+============================================================================
+
+ 7. FILES AND VARIABLES IT WRITES
+ --------------------------------
+
+    ENVARC: and ENV:  MIAMI/..., smbfs_..., netstack.prefs,
+                      Sys/Wireless.prefs, Miami/Wifissid,
+                      CaffeineNet_Later (chapter 10)
+    DEVS:             NetInterfaces/<your interface file>,
+                      Internet/name_resolution and Internet/routes
+                      (RoadShow)
+    DOS drivers       SYS:Storage/DOSDrivers and DEVS:DOSDrivers, only
+                      the network drives
+    T:                logs and scripts of a start or restart
+
+ Lines in these files that CaffeineNet does not know stay as they are.
+
+ Two things are written without Save: CaffeineNet_Later when you press
+ Later, and MIAMI/SMB2Unmount, the list of network drives that the
+ network stop has to unmount. It is brought up to date whenever the
+ program reads the drives.
+
+ Wi-Fi: Sys/Wireless.prefs holds the key of your network. Do not give
+ this file away.
+
+============================================================================
+
+ 8. OTHER FILES IT USES
+ ----------------------
+
+ They belong to CaffeineOS. What happens when one is missing or older:
+
+    C:netsummary          the status only says online or offline.
+    Miami:S/STARTNET      needed to start the network. 3.9 or newer for
+                          the options "Mount when the network comes up"
+                          and "Start the agent whenever the network comes
+                          up"; older ones ignore them.
+    S:WHDLoad-StopNet     needed to stop the network. Older than 1.37:
+                          the window cannot tell the result and says "No
+                          result after 45 s".
+    S:SetNetStack         needed to change the stack; without it: "the
+                          stack was not switched".
+    SYS:Prefs/Presets/lwip    needed to change to lwIP; Save says so
+                          when it is missing.
+    CAOSwifi.device       (or wifipi.device) needed for Scan and Wi-Fi.
+    C:CAOSSntp            (or the older C:sntp) and C:SetClock: needed for
+                          "Set clock now". C:I2Clock is used
+                          when it is there.
+    L:smb2-handler, C:Mount   needed for the Shares page.
+    C:FbxDismount         (or C:KillDev) needed for Unmount.
+    amiagent              needed for the Agent page.
+
+============================================================================
+
+ 9. LANGUAGES
+ ------------
+
+ The window is available in Deutsch, Polski, Italiano, Espanol,
+ Portugues (Brazilian wording) and Francais. English is built in. The
+ texts were translated by Claude (an AI) and are not yet checked by
+ native speakers: corrections are welcome.
+
+ The language follows the Locale preferences. CaffeineNet looks for
+ CaffeineNet.catalog in PROGDIR:Catalogs/<language>/ and in
+ LOCALE:Catalogs/<language>/. In the archive the drawers have plain
+ ASCII names; on the Amiga three of them are spelled with accents:
+
+    archive drawer    LOCALE:Catalogs/
+    deutsch           deutsch
+    polski            polski
+    italiano          italiano
+    espanol           español
+    portugues         português
+    francais          français
+
+ Polski uses the ISO-8859-2 characters. The Polish catalog is used only
+ when the system fonts are set to that character set and the font in
+ CaffeineNet's own MUI settings has it too; otherwise the window stays
+ English. LocaleFonts 1.3 or newer sets both.
+
+ What stays English on purpose: everything written to a file or given
+ to another program, and what other programs say, for example the lines
+ of netsummary in the status box and the logs.
+
+ To try a language without changing the Locale preferences:
+
+    SetEnv CaffeineNet_Language deutsch
+
+ then start CaffeineNet; "UnSetEnv CaffeineNet_Language" goes back to
+ the Locale preferences.
+
+============================================================================
+
+ 10. UPDATES
+ -----------
+
+ When the network is up, CaffeineNet looks at its start for a newer
+ CaffeineNet in the CaffeineOS components list. CaffeineOSDT (5.7.1 or
+ newer, in SYS:System) does this in the background, without a window;
+ you can work at once. The check needs the internet. Without it, with
+ the network off, without that CaffeineOSDT, or when you have the newest
+ version, you see nothing at all.
+
+ When there is a newer version, a requester shows the installed and the
+ available one:
+
+    Install now   CaffeineOSDT opens, downloads, checks and installs it
+                  and tells you the result. CaffeineNet can stay open;
+                  the new version is used from its next start.
+    What's new    shows the readme, then asks again.
+    Later         does not ask again for this version. It is remembered
+                  in ENV: and ENVARC:CaffeineNet_Later; delete both files
+                  to be asked again.
+
+ CaffeineNet itself never downloads or installs anything.
+
+ Start, Stop and a restart wait for that CaffeineOSDT, because it uses
+ the network:
+
+  - While it looks for updates, they wait for it, at most 15 seconds.
+    The status line counts. If it takes longer you are asked whether to
+    continue.
+  - While the readme is open you are asked at once. Close the readme
+    first.
+  - While it installs, the network is not started, stopped or restarted.
+    Try again when its window is closed. If CaffeineOSDT should hang
+    during an installation, CaffeineNet cannot stop the network until
+    CaffeineOSDT has ended or the Amiga is restarted.
+
+ After a start, stop or restart you are not asked about updates any more
+ until the next start of CaffeineNet.
+
+============================================================================
+
+ 11. TROUBLESHOOTING
+ -------------------
+
+ The window does not open
+    Is MUI 3.8 or newer installed? Is the CPU a 68040 or better?
+
+ "The network could not be stopped: a program still uses it."
+    Quit the programs that use the network (browser, mail, FTP) and
+    press Stop network again.
+
+ "No result after ... s"
+    Press Check a little later. After a restart T:Network-apply.log
+    shows what happened.
+
+ Scan finds nothing
+    Is the access point on and in range? A hidden network is never
+    listed: type its name and tick "Hidden network".
+
+ The window is English, but the Locale preferences are not
+    Are the catalogs of the same version installed (chapter 9)?
+
+============================================================================
+
+ 12. HISTORY
+ -----------
+
+ 3.0  02.12.2026   The window speaks six more languages. Looks for a
+                   newer version of itself through CaffeineOSDT. Shows
+                   its own icon when iconified. Fits on a screen of
+                   720 x 576.
+                   (2.10 was never released.)
+ 2.9  13.11.2026   Clear texts for a Wi-Fi scan that was given up or
+                   stopped.
+ 2.8  13.11.2026   A scan that finds no network says so.
+ 2.7  04.11.2026   lwIP is the default; the stack that really runs is
+                   shown on a new installation.
+ 2.6  03.11.2026   A stop that failed is reported.
+ 2.5  02.11.2026   "Show" for the Wi-Fi password.
+ 2.4  01.11.2026   New speed test: download and upload, 46 servers,
+                   automatic choice.
+ 2.3  31.10.2026   New name CaffeineNet. RoadShow settings.
+ 2.2  31.10.2026   Shares page.
+ 2.1  31.10.2026   Agent page, time servers, connection test.
+ 2.0  31.10.2026   First version with one window for everything.
+
+============================================================================
+
+ 13. COPYRIGHT
+ -------------
+
+ CaffeineNet is (c) 2026 Pedro Cotter, licence MPL-2.0
+ (https://mozilla.org/MPL/2.0/). There is no warranty: you use it at
+ your own risk.
