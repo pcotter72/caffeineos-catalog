@@ -1,78 +1,55 @@
 ================================================================================
-CAFFEINEOSDT v5.7.0 - RELEASE NOTES
+CAFFEINEOSDT v5.7.1 - RELEASE NOTES
 ================================================================================
-Release Date: December 1, 2026
-Version String: $VER: CaffeineOSDT 5.7.0 (01.12.2026)
-Contains 5.6.6 (never released on its own).
+Release Date: December 2, 2026
+Version String: $VER: CaffeineOSDT 5.7.1 (02.12.2026)
 
-The window keeps its size (5.6.6)
-- A long text no longer widens the window. The Information fields, the status
-  line and the Server Path fields are made with MUIA_Text_SetMin FALSE (as the
-  Software tab's fields were): MUI made the window as wide as the longest text,
-  e.g. The Butcher's Description widened it from 573 to 881 pixels, and a long
-  status text from 565 to 634 (measured with a debug build on the A600).
-- During a download "Stop Download" takes the place of the About / Show README
-  / Download... row, and the progress bar - with the status text inside it -
-  the place of the status line (two MUI page groups). Up to 5.6.5 both were
-  extra rows: MUI made the window taller for them and never smaller again.
+Polish texts with the right letters
+- In 5.7.0 the Polish texts had wrong letters on a Polish CaffeineOS
+  ("Pokac README" with a Latin-1 sign in the place of the z with a dot):
+  CaffeineOS ships MUI settings for CaffeineOSDT with the font "topaz/8",
+  which has no Polish letters, and a program's own MUI settings win over the
+  system fonts that LocaleFonts changes.
+- 5.7.1 uses the Polish texts only when the font in ENV:MUI/CAFFEINEOS.1.prefs
+  has the letters (a name with "8859-2"); otherwise the texts are English.
+  LocaleFonts 1.3 (next CaffeineOS update) changes that font together with the
+  system fonts, then Polish appears by itself.
 
-The Updates tab is now the CaffeineOS tab (5.7.0)
-- At the top: Installed Version (ENV:CaffeineOSVER) and Show = System updates
-  or Components.
-- System updates: the server folder of the CaffeineOS updates, as before.
-- Components: CaffeineOS's own programs from components.txt in the catalog
-  repository (https://raw.githubusercontent.com/pcotter72/caffeineos-catalog/
-  main/components.txt), with the same list, details and buttons as the
-  Software tab (Install / Update Selected, Install All Updates, Restore
-  Previous, Show README, Download...). catalog.txt and components.txt share
-  Installed.db and the backup drawers.
-- A component entry may say Requires=<CaffeineOS builds>: comma separated
-  names of ENV:CaffeineOSVER, a name ending in * matches every build starting
-  so (CaffeineOS_Storm_9318_prev_*). On any other build the entry shows "not
-  for this CaffeineOS build" and cannot be installed (Install is disabled, and
-  the install refuses it).
-- CaffeineOSDT itself is a component: the question at start (Install now /
-  What's new / Later, since 5.6.5) uses components.txt. 5.7.0 ignores the
-  CaffeineOSDT entry of catalog.txt, which stays there for CaffeineOSDT 5.6.x
-  and older (they read only catalog.txt).
-- ENV:CaffeineOSDT_Components = another list, as ENV:CaffeineOSDT_Catalog for
-  the Software tab (tests).
+Updates for other CaffeineOS programs
+- Shell arguments CHECK <program> TO <file>, README <program> [TO <file>] and
+  INSTALL <program> (see the readme). A CaffeineOS program can ask for its own
+  update at its start and let CaffeineOSDT install it: one installer, one
+  Installed.db, the same backups and "Restore Previous" for all of them.
+- CHECK and README open no window and no requester and use their own temporary
+  files, so they work beside an open CaffeineOSDT.
 
-Languages (5.7.0)
-- English (built in), Deutsch, Polski, Italiano, Espanol, Portugues (Brazilian
-  wording), Francais: CaffeineOSDT.catalog in LOCALE:Catalogs/<language>/
-  (or PROGDIR:Catalogs/<language>/). Chosen from the most active countries on
-  the CaffeineOS server (addresses active per day, 6 Oct - 30 Nov 2026).
-- 205 texts: tabs, buttons, labels, status texts and requesters. The log file
-  stays English; the About box too.
-- Polski is ISO-8859-2: it is used only when ENV:LocaleFonts/current is not
-  ISO-8859-1 (the system fonts are on the Polish letters), else English - as
-  CAOSWelcome does.
-- locale.library is opened by the program (V38); without it, English.
-- locale.library keeps catalogs in memory. So that a new CaffeineOSDT never
-  meets an older catalog with other texts under the same numbers (seen in a
-  test, shifted texts), the text numbers never change (new texts are added at
-  the end) and the catalog is opened with OC_Version 1 (exact match); a text
-  whose placeholders change raises that version.
-- ENV:CaffeineOSDT_Language = the language for a test, without changing the
-  Locale preferences.
-- The translations are written by Claude and NOT yet checked by native
-  speakers.
+Translations
+- The title of the Information frame and the About text were still English in
+  every language. The About text describes the present tabs.
 
-Tests (an Amiga 600 with a PiStorm (Emu68), OS 3.2, from RAM:)
-- 5.6.6: The Butcher selected and downloaded (10 MB): window 573 x 566 at every
-  step (5.6.5: 881 wide); Quake_Quoth.lha (57 MB) stopped after 8 s with Stop
-  Download: partial file deleted, aget gone, buttons and status line back.
-- 5.7.0 with a test components.txt (tools/t570): CaffeineOSDT OK, a test
-  component for every 9318 preview installed into RAM: (MD5, backup, record),
-  one for another build shown "not for this CaffeineOS build" with Install
-  disabled; Software tab 15 programs (CaffeineOSDT no longer there); window
-  width unchanged when switching the CaffeineOS tab's view.
-- Languages: German (all views), French, Italian, Spanish, Portuguese and
-  Polish (Software tab, tools/t570/lang_shots.py); Polish both ways of the
-  font check. Not tested: OS 3.9.
+Icon
+- New icon (SYS:System/CaffeineOSDT.info). The iconified program shows it too.
+  CaffeineOS looks for ENV:Sys/def_CaffeineOSDT.info first, so the new icon is
+  installed there as well (ENVARC:Sys/; used from the next restart).
 
-Build: m68k-amigaos-gcc 6.5.0b (amiga6), -m68040 -O2 -fno-peephole2.
-Texts: tools/msgs_en.py + msgs_<language>.py -> python -I tools/mkcat.py
-(checks placeholders, charsets, gadget keys; builds and reads back the
-catalogs with FlexCat) -> cdt_strings.h/.c, catalogs/, build/Catalogs/.
+Fixed
+- Backups and "Restore Previous" of a program with several files of the same
+  name in different drawers (the catalogs of the languages): the copies wrote
+  over each other in the backup drawer, and Restore Previous would have put
+  one of them into every drawer. Such files are now kept as "<number>-<name>".
+  An update from 5.7.0 to 5.7.1 is still done by 5.7.0: its language files
+  cannot be put back, 5.7.1 says so instead of restoring wrong ones.
+- A second install of the same program on one day gets its own backup drawer
+  (<program>-2, -3 ...) instead of writing over the first one's copies.
+- When a command could not be started at all, its input was closed twice on
+  AmigaOS 3.9 and older (System() closes it itself there).
+
+Tests
+- An Amiga 600 with a PiStorm (Emu68), OS 3.2.3: CHECK and README from a Shell
+  (every answer, wrong arguments, no catalog, the real components.txt); the
+  Polish texts with LocaleFonts 1.3 on a Polish system; German after it.
+- WinUAE, OS 3.9: README, INSTALL (installed, up to date, not in the list,
+  wrong checksum), About and the window in all six languages, both ways of the
+  Polish font rule, iconified, the update of CmdlineEditor 3.40 end to end.
+- Not tested: AmigaOS 3.1 without a later update, a screen of less than 609
+  lines. The translations are not yet checked by native speakers.
