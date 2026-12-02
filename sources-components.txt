@@ -23,3 +23,21 @@ File=Catalogs/espanol/CaffeineOSDT.catalog > LOCALE:Catalogs/español/CaffeineOSD
 File=Catalogs/portugues/CaffeineOSDT.catalog > LOCALE:Catalogs/português/CaffeineOSDT.catalog
 File=Catalogs/francais/CaffeineOSDT.catalog > LOCALE:Catalogs/français/CaffeineOSDT.catalog
 Check=SYS:System/CaffeineOSDT
+
+[Program:CaffeineNet]
+Category=Network
+Description=CaffeineOS network settings: Wi-Fi, Ethernet, TCP/IP in one window
+GitHub=pcotter72/caffeineos-catalog
+Tag=caffeinenet-*
+Asset=CaffeineNet-*.lha
+ReadmeFile=CaffeineNet.txt
+Archive=lha
+File=CaffeineNet > SYS:Prefs/CaffeineNet
+File=Catalogs/deutsch/CaffeineNet.catalog > LOCALE:Catalogs/deutsch/CaffeineNet.catalog
+File=Catalogs/polski/CaffeineNet.catalog > LOCALE:Catalogs/polski/CaffeineNet.catalog
+File=Catalogs/italiano/CaffeineNet.catalog > LOCALE:Catalogs/italiano/CaffeineNet.catalog
+File=Catalogs/espanol/CaffeineNet.catalog > LOCALE:Catalogs/español/CaffeineNet.catalog
+File=Catalogs/portugues/CaffeineNet.catalog > LOCALE:Catalogs/português/CaffeineNet.catalog
+File=Catalogs/francais/CaffeineNet.catalog > LOCALE:Catalogs/français/CaffeineNet.catalog
+Check=SYS:Prefs/CaffeineNet
+Requires=CaffeineOS_Storm_9318_prev_7Nov,CaffeineOS_Storm_9318_prev_15Nov,CaffeineOS_Storm_9318_prev_28Nov,CaffeineOS_Storm_9318_prev_10Dec
