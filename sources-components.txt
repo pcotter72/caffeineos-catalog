@@ -41,3 +41,22 @@ File=Catalogs/portugues/CaffeineNet.catalog > LOCALE:Catalogs/português/Caffeine
 File=Catalogs/francais/CaffeineNet.catalog > LOCALE:Catalogs/français/CaffeineNet.catalog
 Check=SYS:Prefs/CaffeineNet
 Requires=CaffeineOS_Storm_9318_prev_7Nov,CaffeineOS_Storm_9318_prev_15Nov,CaffeineOS_Storm_9318_prev_28Nov,CaffeineOS_Storm_9318_prev_10Dec
+
+[Program:CmdlineEditor]
+Category=Emu68
+Description=Emu68 / PiStorm configuration editor (config.txt), with DTArgs
+GitHub=pcotter72/caffeineos-catalog
+Tag=cmdlineeditor-*
+Asset=CmdlineEditor-*.lha
+ReadmeFile=CmdlineEditor.txt
+Archive=lha
+File=CmdlineEditor > SYS:System/Emu68/CmdlineEditor
+File=CmdlineEditor.info > SYS:System/Emu68/CmdlineEditor.info
+File=DTArgs > SYS:C/DTArgs
+File=Catalogs/deutsch/CmdlineEditor.catalog > LOCALE:Catalogs/deutsch/CmdlineEditor.catalog
+File=Catalogs/polski/CmdlineEditor.catalog > LOCALE:Catalogs/polski/CmdlineEditor.catalog
+File=Catalogs/italiano/CmdlineEditor.catalog > LOCALE:Catalogs/italiano/CmdlineEditor.catalog
+File=Catalogs/espanol/CmdlineEditor.catalog > LOCALE:Catalogs/español/CmdlineEditor.catalog
+File=Catalogs/portugues/CmdlineEditor.catalog > LOCALE:Catalogs/português/CmdlineEditor.catalog
+File=Catalogs/francais/CmdlineEditor.catalog > LOCALE:Catalogs/français/CmdlineEditor.catalog
+Check=SYS:System/Emu68/CmdlineEditor
