@@ -1,8 +1,8 @@
                           C m d l i n e E d i t o r
-                                version 3.34
+                                version 3.40
 
             Emu68 / PiStorm configuration editor for CaffeineOS
-                       by Pedro Cotter, 05.11.2026
+                       by Pedro Cotter, 02.12.2026
 
 ============================================================================
 
@@ -21,6 +21,8 @@
    11. Coming from an older version (cmdline.txt)
    12. Tips and troubleshooting
    13. History
+   14. Languages
+   15. Updates
 
 ============================================================================
 
@@ -62,6 +64,10 @@
     and ignore what this version writes: use CmdlineEditor 3.29 with
     them. The editor recognises such a build and tells you at start.
   - Access to the Pi boot partition as USERFAT:
+  - locale.library V38 or newer, only for the translations
+    (without it, or without a catalog, the editor is English)
+  - CaffeineOSDT 5.7.1 or newer in SYS:System, only for the update
+    check (chapter 15)
   - asl.library V38 or newer, only for the file buttons
     (Kernel, Kickstart ROM, test firmware)
   - About 16 KB of stack. From the Shell, use "Stack 16384" before
@@ -82,8 +88,11 @@
     CmdlineEditor + CmdlineEditor.info    anywhere, e.g. SYS:Tools
     CmdlineEditor.txt                     this text, next to the program
     DTArgs                                to C: (a Shell command)
+    Catalogs/<language>/CmdlineEditor.catalog
+                                          to LOCALE:Catalogs/<language>/
+                                          (see chapter 14)
 
- The drawer "Defaults" holds config.txt 3.4, the CaffeineOS default for
+ The drawer "Defaults" holds config.txt 3.6, the CaffeineOS default for
  the Pi boot partition. You only need it to start again from a clean
  file: make a copy of your own USERFAT:config.txt first, then copy the
  default over it. Reset to Defaults in the editor gives you the same
@@ -162,6 +171,7 @@
     The file is first written as "config.txt.tmp" and only then replaces
     the original. If something goes wrong while writing, the original
     file stays untouched and you get a message.
+    A config.txt with Windows line ends (CRLF) keeps them.
 
  Backups
     config.txt is always backed up before it is written:
@@ -181,8 +191,9 @@
 
  Reset to Defaults
     Sets every option to the CaffeineOS defaults (the same settings as
-    the default config.txt 3.4). Your own Kickstart ROM path is kept.
-    Nothing is written until you press Save.
+    the default config.txt 3.6). Your own Kickstart ROM path is kept.
+    Nothing is written until you press Save. With a Framethrower
+    running, the picture changes to the default settings at once.
 
  Text Editor
     Opens config.txt in Redit. After editing by hand, press Load so the
@@ -228,16 +239,17 @@
     A1200 internal IDE port invisible to the Amiga.
 
  Emu68 > CPU & JIT
-    FPU, VBR, PPC JIT, fast page zero, blitter wait, slow CHIP RAM
-    code with its slowdown interval (0-7, 1 = Emu68 default), slow DBF
-    loops, the interpreter for code that runs with the caches off, and
-    the advanced JIT tuning. Leave the advanced values at their defaults
+    FPU, VBR, PPC JIT, blitter wait, slow CHIP RAM code with its
+    slowdown interval (0-7, 1 = Emu68 default), slow DBF loops, the
+    interpreter for code that runs with the caches off, and the
+    advanced JIT tuning. Leave the advanced values at their defaults
     unless a program needs a change.
 
-    WARNING - Fast page zero: only use it on Amigas with 2 MB Chip RAM.
-    On a machine with 1 MB Chip RAM, Kickstart then counts the mirrored
-    memory as extra Chip RAM and reports 2 MB, and memory gets
-    overwritten. It is never on by default.
+    Fast page zero is gone since 3.35: Emu68 removed the parameter
+    (fast_page_zero / FP0) from emu68.dtbo at 1_1_wip 3ca69ce, because
+    it breaks AmigaOS on machines with less than 2 MB Chip RAM. If
+    config.txt still has it on the "dtoverlay=emu68" line, the editor
+    says so after loading, and Save writes the line without it.
 
  Emu68 > Hardware
     Floppy drive swap: DF0: can change places with DF1:, DF2: or DF3:
@@ -268,25 +280,36 @@
     On a Classic PiStorm it is PROGRAMMED into the CPLD whenever the
     CPLD holds a different version. Emu68 does not check that the file
     suits the board, so the editor asks before saving it.
+    On a PiStorm16/32/32lite a damaged file is not replaced by the
+    built-in firmware: check it on the PC (gzip -t) before you set it.
 
  Raspberry Pi > Boot
     Kernel and Kickstart ROM (with file buttons: pick the file on
     USERFAT:, the editor writes the right path), boot delays, splash
-    screen, Total Mem and GPU memory (both off by default; Emu68 1.1
-    does not need them), CM4 external antenna, USB OTG mode. There is
-    no "Cmdline file" line any more: Emu68 9e69a86 reads nothing from
-    cmdline.txt, so Save comments an existing cmdline= key out and the
-    shipped config.txt 3.4 has none.
+    screen, GPU memory (off by default; Emu68 1.1 does not need it),
+    CM4 external antenna, USB OTG mode. There is no "Cmdline file"
+    line any more: Emu68 9e69a86 reads nothing from cmdline.txt, so
+    Save comments an existing cmdline= key out and the shipped
+    config.txt 3.6 has none.
+
+    There is no Total Mem option any more: Emu68 does not need
+    total_mem=. Save comments out every active total_mem line, also
+    inside sections such as [pi4].
 
  Raspberry Pi > Display
     HDMI group and resolution. The 2160x1440 mode needs a Pi 4 or CM4.
-    1080p 50 Hz: if your display cannot show it, you may get no picture;
-    set the resolution back from another computer if that happens.
+    1080p 50 Hz and 720p 50 Hz: if your display cannot show the mode,
+    you may get no picture; set the resolution back from another
+    computer if that happens. These are the modes for a PAL Amiga with
+    a Framethrower (chapter 8).
 
  Raspberry Pi > Overclock
     Base frequencies and overclocking. The presets save config.txt right
     away. Each preset switches on its own block of lines in config.txt.
     Overclocking needs active cooling (heatsink and fan).
+    ARM Boost (arm_boost=1) is not an overclock: it gives later Pi 4B
+    boards (R1.4) and the Pi 400 their stock 1.8 GHz instead of
+    1.5 GHz. "No Overclock" leaves it as it is.
 
  Framethrower
     See chapter 8.
@@ -316,6 +339,26 @@
     Display offset where that part starts
 
  Save refuses a display size larger than the frame.
+
+ 50 Hz HDMI output (PAL Amiga):
+    The Framethrower setup guide advises a 50 Hz HDMI mode for a PAL
+    Amiga; with a 60 Hz mode strong tearing is likely. So when "Enable
+    at boot" is ticked, the capture device is the Framethrower and the
+    Amiga is PAL, Save asks whether to switch Raspberry Pi > Display >
+    Resolution to a 50 Hz mode:
+       720p 60 Hz                 becomes 720p 50 Hz
+       every other resolution,
+       or none set                becomes 1080p 50 Hz
+    "Switch to 50 Hz" sets it and saves, "Keep" saves your settings as
+    they are (you are not asked again until the next Load or Reset),
+    "Cancel" saves nothing. The overclock presets ask the same question,
+    because they save too.
+    A display that cannot show the 50 Hz mode may show no picture. Then
+    put USERFAT:config.txt.bak back from another computer, or comment
+    out the hdmi_mode line there.
+    PAL means: "Amiga video mode" is Force PAL, or it is "Default (ROM)"
+    and the Amiga is running in PAL right now. An NTSC Amiga and the
+    C790 are not asked.
 
 ============================================================================
 
@@ -355,7 +398,7 @@
 
  It shows the Emu68 version, git hash and PiStorm model, whether this
  build reads the overlays or still cmdline.txt, any leftover options in
- cmdline.txt or "args=", the JIT settings, FPU / Zorro / fast page zero,
+ cmdline.txt or "args=", the JIT settings, FPU / Zorro,
  slow RAM and floppy swap, the RTG, CMA and Framethrower memory, logo, video
  mode, SD/eMMC drivers, Zorro II RAM, diagnostics and the Framethrower
  settings, and it warns about common mistakes.
@@ -367,7 +410,7 @@
  "Show Emu68 status...". Its "Save to RAM:" button writes it to
  RAM:Emu68Status.txt.
 
- DTArgs 1.8 belongs to this editor. On an older Emu68 (ba25d97,
+ DTArgs 1.9 belongs to this editor. On an older Emu68 (ba25d97,
  d9059de) use DTArgs 1.4 from CmdlineEditor 3.29: it analyses the
  cmdline.txt and "args=" options that build still reads.
 
@@ -435,6 +478,53 @@
 
  13. HISTORY
  -----------
+
+ 3.40 (02.12.2026)
+  - Update check at start: tells you when a newer CmdlineEditor is
+    available and lets CaffeineOSDT install it (chapter 15)
+  - The boot logo themes have their English names in every language,
+    as in config.txt
+  - The tabs have a scroll bar, so everything can be reached on a
+    720 x 576 screen; the Quick Presets at the end of the Framethrower
+    tab were outside the window
+  - Iconified, the editor shows its own icon; new icon
+  - The window takes no input until config.txt is loaded: text typed
+    in that moment counted as already saved, so Quit did not ask
+  - Polski only when the editor's own font has the Polish letters
+
+ 3.39 (01.12.2026)
+  - Translations: Deutsch, Polski, Italiano, Espanol, Portugues
+    (Brazilian wording) and Francais; English stays built in
+    (chapter 14). Written by Claude, not yet checked by native
+    speakers
+  - config.txt, the Emu68 status report and DTArgs stay English
+
+ 3.38 (30.11.2026)
+  - Framethrower on a PAL Amiga: Save offers a 50 Hz HDMI resolution,
+    as the Framethrower setup guide advises (chapter 8)
+  - New resolution 1280x720 50 Hz
+  - Default config.txt 3.6 (50 Hz block names both modes; same active
+    lines as 3.5)
+
+ 3.37 (19.11.2026)
+  - "No Overclock" no longer switches ARM Boost off (arm_boost is the
+    stock 1.8 GHz setting of later Pi 4B boards and the Pi 400)
+
+ 3.36 (19.11.2026)
+  - Emu68 status report and DTArgs 1.9: the "fast page zero" line is
+    gone (Emu68 no longer offers the option)
+  - Save keeps Windows line ends (CRLF) in config.txt; before, the
+    lines it changed ended in a plain LF
+  - Reset to Defaults sends the Framethrower settings in one step,
+    as Load does, instead of one setting at a time
+
+ 3.35 (18.11.2026)
+  - Fast page zero removed: Emu68 took the parameter out of emu68.dtbo
+    (1_1_wip 3ca69ce). Save removes fast_page_zero / FP0 from the
+    "dtoverlay=emu68" line of an existing config.txt
+  - Total Mem removed: Emu68 does not need total_mem=. Save comments
+    out every active line, also inside sections such as [pi4]
+  - Default config.txt 3.5 (no total_mem line)
 
  3.34 (05.11.2026)
   - Overclock presets: each preset uses its own block of lines in
@@ -513,5 +603,71 @@
     Emu68
   - Built-in Emu68 status report (same as DTArgs)
   - Safer saving (.tmp file first), many fixes
+
+============================================================================
+
+ 14. LANGUAGES
+ -------------
+
+ The window, its help bubbles and requesters are available in Deutsch,
+ Polski, Italiano, Espanol, Portugues (Brazilian wording) and Francais.
+ English is built in. The texts were translated by Claude (an AI) and
+ are not yet checked by native speakers: corrections are welcome.
+
+ The language follows the Locale preferences. The editor looks for
+ CmdlineEditor.catalog in PROGDIR:Catalogs/<language>/ and in
+ LOCALE:Catalogs/<language>/. In the archive the drawers have plain
+ ASCII names; on the Amiga three of them are spelled with accents:
+
+    archive drawer    LOCALE:Catalogs/
+    deutsch           deutsch
+    polski            polski
+    italiano          italiano
+    espanol           español
+    portugues         português
+    francais          français
+
+ Polski uses the ISO-8859-2 characters. The editor uses the Polish
+ catalog only when the system fonts are set to that character set and
+ the font in its own MUI settings has it too; otherwise it stays
+ English. LocaleFonts 1.3 or newer sets both.
+
+ What stays English on purpose: every line written to config.txt, the
+ names of the boot logo themes (they are written to config.txt), the
+ Emu68 status report ("Show Emu68 status..."), DTArgs and the Shell
+ messages, so that support questions and files look the same for
+ everybody. The program name and the window title stay English too.
+
+ To try a language without changing the Locale preferences:
+
+    SetEnv CmdlineEditor_Language deutsch
+
+ then start the editor; "UnSetEnv CmdlineEditor_Language" goes back to
+ the Locale preferences.
+
+============================================================================
+
+ 15. UPDATES
+ -----------
+
+ At start the editor looks for a newer CmdlineEditor in the CaffeineOS
+ components list. CaffeineOSDT (5.7.1 or newer, in SYS:System) does this
+ in the background, without a window; you can work at once. The check
+ needs the internet. Without it, without that CaffeineOSDT, or when you
+ have the newest version, you see nothing at all.
+
+ When there is a newer version, a requester shows the installed and the
+ available one:
+
+    Install now   CaffeineOSDT opens, downloads, checks and installs it
+                  and tells you the result. If you changed settings, you
+                  are asked first whether to save them. The editor can
+                  stay open; the new version is used from its next start.
+    What's new    shows the readme, then asks again.
+    Later         does not ask again for this version. It is remembered
+                  in ENV: and ENVARC:CmdlineEditor_Later; delete both
+                  files to be asked again.
+
+ The editor itself never downloads or installs anything.
 
 ============================================================================
