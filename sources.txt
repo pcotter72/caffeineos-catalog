@@ -227,6 +227,33 @@ Archive=lha
 File=Identify/libs/identify.library > SYS:Libs/identify.library
 Check=SYS:Libs/identify.library
 
+# ---- Emu68 ----
+# Pedro 05.12.2026: Emu68Info and Emu68Meter of Philippe Carpentier (flype44) into the catalog. CaffeineOS ships them as
+# SYS:C/Emu68Info and SYS:System/Emu68/Emu68Meter/Emu68Meter; only the programs are installed (icons, the skin files of
+# older Emu68Meter versions and the topaz6 font of the Emu68Meter archive stay as they are).
+
+[Program:Emu68Info]
+Category=Emu68
+Description=Emu68Info, prints what a PiStorm / Emu68 machine is made of: the Raspberry Pi, Emu68 and the emulated Amiga (Shell)
+GitHub=flype44/Emu68Info
+Tag=v*
+Asset=Emu68Info_*.zip
+ReadmeFile=Emu68Info/README.md
+Archive=zip
+File=Emu68Info/Emu68Info > SYS:C/Emu68Info
+Check=SYS:C/Emu68Info
+
+[Program:Emu68Meter]
+Category=Emu68
+Description=Emu68Meter, CPU meter commodity for PiStorm / Emu68: MIPS, efficiency, history, Pi temperature and clock (MUI 3.8, RTG)
+GitHub=flype44/Emu68Meter
+Tag=v*
+Asset=Emu68Meter_*.zip
+ReadmeFile=Emu68Meter/README.md
+Archive=zip
+File=Emu68Meter/Emu68Meter > SYS:System/Emu68/Emu68Meter/Emu68Meter
+Check=SYS:System/Emu68/Emu68Meter/Emu68Meter
+
 # CaffeineOSDT itself. It is released in THIS repository: tag caffeineosdt-<version>, asset
 # CaffeineOSDT-<version>.lha (program, icon, readme, WhatsNew.txt). CaffeineOSDT 5.6.5+ asks at
 # start when this entry is newer than SYS:System/CaffeineOSDT; older versions list it in the
