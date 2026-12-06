@@ -1,5 +1,5 @@
                           C m d l i n e E d i t o r
-                                version 3.40
+                                version 3.41
 
             Emu68 / PiStorm configuration editor for CaffeineOS
                        by Pedro Cotter, 02.12.2026
@@ -478,6 +478,11 @@
 
  13. HISTORY
  -----------
+
+ 3.41 (04.12.2026)
+  - Built with the fixed compiler (it had produced wrong code in other
+    programs; no fault was found in CmdlineEditor 3.40). The program
+    itself is unchanged.
 
  3.40 (02.12.2026)
   - Update check at start: tells you when a newer CmdlineEditor is

@@ -1,55 +1,19 @@
 ================================================================================
-CAFFEINEOSDT v5.7.1 - RELEASE NOTES
+CAFFEINEOSDT v5.7.2 - RELEASE NOTES
 ================================================================================
-Release Date: December 2, 2026
-Version String: $VER: CaffeineOSDT 5.7.1 (02.12.2026)
+Release Date: December 4, 2026
+Version String: $VER: CaffeineOSDT 5.7.2 (04.12.2026)
 
-Polish texts with the right letters
-- In 5.7.0 the Polish texts had wrong letters on a Polish CaffeineOS
-  ("Pokac README" with a Latin-1 sign in the place of the z with a dot):
-  CaffeineOS ships MUI settings for CaffeineOSDT with the font "topaz/8",
-  which has no Polish letters, and a program's own MUI settings win over the
-  system fonts that LocaleFonts changes.
-- 5.7.1 uses the Polish texts only when the font in ENV:MUI/CAFFEINEOS.1.prefs
-  has the letters (a name with "8859-2"); otherwise the texts are English.
-  LocaleFonts 1.3 (next CaffeineOS update) changes that font together with the
-  system fonts, then Polish appears by itself.
-
-Updates for other CaffeineOS programs
-- Shell arguments CHECK <program> TO <file>, README <program> [TO <file>] and
-  INSTALL <program> (see the readme). A CaffeineOS program can ask for its own
-  update at its start and let CaffeineOSDT install it: one installer, one
-  Installed.db, the same backups and "Restore Previous" for all of them.
-- CHECK and README open no window and no requester and use their own temporary
-  files, so they work beside an open CaffeineOSDT.
-
-Translations
-- The title of the Information frame and the About text were still English in
-  every language. The About text describes the present tabs.
-
-Icon
-- New icon (SYS:System/CaffeineOSDT.info). The iconified program shows it too.
-  CaffeineOS looks for ENV:Sys/def_CaffeineOSDT.info first, so the new icon is
-  installed there as well (ENVARC:Sys/; used from the next restart).
-
-Fixed
-- Backups and "Restore Previous" of a program with several files of the same
-  name in different drawers (the catalogs of the languages): the copies wrote
-  over each other in the backup drawer, and Restore Previous would have put
-  one of them into every drawer. Such files are now kept as "<number>-<name>".
-  An update from 5.7.0 to 5.7.1 is still done by 5.7.0: its language files
-  cannot be put back, 5.7.1 says so instead of restoring wrong ones.
-- A second install of the same program on one day gets its own backup drawer
-  (<program>-2, -3 ...) instead of writing over the first one's copies.
-- When a command could not be started at all, its input was closed twice on
-  AmigaOS 3.9 and older (System() closes it itself there).
+Rebuilt with the fixed compiler
+- The same source as 5.7.1; only the version number and date changed.
+- Built with gcc 6.5.0b from pcotter72/gcc 302ad7177:
+  fixes for wrong code of the earlier compiler, and its extra optimisation pass (bbb) is off.
+  No fault of the earlier compiler was found in CaffeineOSDT 5.7.1; the rebuild is so that
+  everything in the update comes from the fixed compiler.
+- The program is about 1 KB larger. The catalogs are unchanged (catalog version 1).
 
 Tests
-- An Amiga 600 with a PiStorm (Emu68), OS 3.2.3: CHECK and README from a Shell
-  (every answer, wrong arguments, no catalog, the real components.txt); the
-  Polish texts with LocaleFonts 1.3 on a Polish system; German after it.
-- WinUAE, OS 3.9: README, INSTALL (installed, up to date, not in the list,
-  wrong checksum), About and the window in all six languages, both ways of the
-  Polish font rule, iconified, the update of CmdlineEditor 3.40 end to end.
-- Not tested: AmigaOS 3.1 without a later update, a screen of less than 609
-  lines. The translations are not yet checked by native speakers.
+- An Amiga 600 with a PiStorm (Emu68), OS 3.9, 5.7.1 and 5.7.2 one after the
+  other: Shell arguments, programs with several files of the same name, the
+  window in all languages: no difference.
+- Not tested: AmigaOS 3.1 without a later update.
