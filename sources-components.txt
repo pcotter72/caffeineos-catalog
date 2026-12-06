@@ -60,3 +60,17 @@ File=Catalogs/espanol/CmdlineEditor.catalog > LOCALE:Catalogs/español/CmdlineEdi
 File=Catalogs/portugues/CmdlineEditor.catalog > LOCALE:Catalogs/português/CmdlineEditor.catalog
 File=Catalogs/francais/CmdlineEditor.catalog > LOCALE:Catalogs/français/CmdlineEditor.catalog
 Check=SYS:System/Emu68/CmdlineEditor
+
+[Program:PowerWindows]
+Category=System
+Description=Window enhancer by Georg Steger: solid moving and sizing, off-screen dragging, iconify; the new version runs from the next boot
+GitHub=pcotter72/caffeineos-catalog
+Tag=powerwindows-*
+Asset=PowerWindows_CaffeineOS_*.lha
+AssetExclude=*_src.lha
+ReadmeFile=PowerWindows/PowerWindows.readme
+Archive=lha
+File=PowerWindows/PowerWindowsNG > SYS:WBStartup/PowerWindowsNG
+File=PowerWindows/PowerWindowsNG > SYS:System/PowerW/PowerWindows/PowerWindowsNG
+Check=SYS:WBStartup/PowerWindowsNG
+Requires=CaffeineOS_Storm_9318_prev_7Nov,CaffeineOS_Storm_9318_prev_15Nov,CaffeineOS_Storm_9318_prev_28Nov,CaffeineOS_Storm_9318_prev_10Dec
