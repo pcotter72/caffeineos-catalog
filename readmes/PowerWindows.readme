@@ -1,0 +1,723 @@
+Short:        Window enhancer: opaque move+SIZE, iconify (CaffeineOS)
+Author:       Georg Steger; CaffeineOS version: pcotter1972@gmail.com
+Uploader:     pcotter1972@gmail.com
+Type:         util/wb
+Version:      1.6.4 (CaffeineOS)
+Requires:     AmigaOS 3.x (3.2 / 3.9 tested); MUI for the preferences editor
+Architecture: m68k-amigaos
+
+PowerWindows is a Commodity that enhances Intuition windows. It lets you
+move windows off the edges of the screen, drag them SOLIDLY (opaque, with
+their contents shown instead of just an outline), size them solidly,
+iconify windows into their title bar, drag windows from anywhere with a
+qualifier, and more.
+
+Original program (C) Copyright 1997-2004 by Georg Steger.
+
+
+THIS IS THE CaffeineOS EDITION (V1.6.4)
+=======================================
+This release is prepared for and tested on CaffeineOS. It has been
+completely rebuilt from source with the modern m68k-amigaos-gcc 6.5.0b
+cross compiler (the AmigaPorts "amiga6" build), replacing the original
+MaxonC++ build, and it adds SOLID WINDOW SIZING so a second utility (such
+as MCP) is no longer needed for solid window operations.
+
+PowerWindows pairs with the CaffeineOS custom Kickstart ROM, which carries
+a pre-patched intuition.library. That patch lets Intuition itself move
+windows off ALL FOUR edges of the screen, so PowerWindows does not have to
+simulate the drag - dragging is native and fast.
+
+AmigaOS 3.2 already provides off-screen dragging of its own, but it has no
+opaque (solid) moving. There PowerWindows simply adds the solid moving and
+sizing on top, and no ROM patch is needed - the program runs unmodified.
+One limit remains there: Intuition 47 itself stops a SizeWindow() one
+pixel short of the screen width (measured with 47.53), so solid sizing
+cannot make a window wider than the screen on 3.2; only the CaffeineOS
+ROM lifts that limit.
+On an unpatched 3.1/3.9 ROM PowerWindows simulates the drag itself, and
+off-screen movement is then limited to the right and bottom edges (as in
+the original).
+
+
+SOURCE CODE
+===========
+The complete source code is available in a separate archive released
+together with this one: PowerWindows_CaffeineOS_1.6.4_src.lha. It contains
+Georg Steger's original source tree with the CaffeineOS changes, the build
+script for m68k-amigaos-gcc, and README.CaffeineOS describing how to
+build it. Georg Steger released the original source with the words "Do
+whatever you want with it ;-) A short mention in the credits would be
+nice" - please keep crediting him.
+
+
+WHAT'S NEW IN 1.6.4 (CaffeineOS)
+================================
+* FIXED: solid sizing could hang the whole system. Some programs ask
+  Intuition to warn them before every resize of a window
+  (IDCMP_SIZEVERIFY). Intuition sends that warning only when it runs the
+  size gadget itself; solid sizing resized the window without it. REdit
+  2.0 (C:redit) cannot cope with that: after such a resize of its "Find &
+  replace" window it links the window's gadgets into an endless loop
+  (measured on WinUAE with OS 3.2.3), and anything that walks those
+  gadgets never finishes. On an Amiga with a PiStorm (Emu68), an A600 with
+  OS 3.9, the machine froze as soon as that window was made bigger.
+
+* CHANGED: windows that ask for that warning are now sized with
+  Intuition's outline, warning included, even with "Solid Window Sizing"
+  on. Moving them stays solid, and every other window is sized solidly as
+  before. REdit is the one program known to be affected. A search of the
+  program files in seven drawers of the CaffeineOS system disk (C, Tools,
+  Utilities, System, Prefs, WBStartup, Rexxc; searched, not run) also
+  points at Executive's Dashboard; that was not tested, and the search
+  cannot see every way a program can ask for the warning.
+
+* For those windows the resize-wedge workaround of solid sizing (see THE
+  RESIZE WEDGE below) no longer applies.
+
+* Only PowerWindowsNG changed. The prefsscanner and the pio are still the
+  1.6.2 files, PWTest is the 1.6.3 file. Tested on WinUAE with OS 3.2.3
+  and on an Amiga with a PiStorm (Emu68), A600 with OS 3.9 and the
+  CaffeineOS ROM, each time started from WBStartup with solid sizing on.
+
+
+WHAT'S NEW IN 1.6.3 (CaffeineOS)
+================================
+Closing and reopening the Workbench screen is safe now. That happens more
+often than it seems: every change of font, language (Locale) or screen
+mode closes the Workbench and opens it again, and at such a "Workbench
+reset" IPrefs and Directory Opus both call CloseWorkBench(), often more
+than once. The code involved is Georg Steger's of 1998 and was unchanged
+up to 1.6.2.
+
+* FIXED: the whole system could hang at a Workbench reset. 1.6.2 held its
+  screen list lock, and Forbid(), while it took its own layers off the
+  Workbench screen. When another program was opening a window at that
+  moment, each of the two waited for the other for ever. PowerWindows
+  holds no lock across that work any more.
+
+* FIXED: after every CloseWorkBench() 1.6.2 walked through the windows of
+  other programs without any lock, calling Intuition for each. When one of
+  those windows closed meanwhile, the walk went on in freed memory (seen:
+  Directory Opus caught in an endless loop). That walk is gone from this
+  path. Where it is still needed (at start, the patch-screen hotkey, a
+  refused CloseScreen()) the window list is copied under LockIBase() and
+  each window is looked up again right before it is used.
+
+* FIXED: two programs closing the Workbench at the same moment - IPrefs
+  and Directory Opus were measured to overlap - could leave PowerWindows
+  with an entry for a Workbench that was already gone, pointing to freed
+  layers; the next Workbench, opened at the same address, was then taken
+  for that one. Now every caller takes PowerWindows' layers off before its
+  call, and they come back only when the last call still running has
+  returned. PowerWindows never refuses a CloseWorkBench() (IPrefs would
+  then keep its "close all windows" requester open) and holds no lock of
+  its own while the original CloseWorkBench() runs.
+
+* FIXED: PowerWindows used the result of OpenWorkBench() as a screen, even
+  when that screen had been closed again in the meantime. On an Amiga 500
+  with a PiStorm (Emu68) and OS 3.9 that hung the machine.
+
+* FIXED: the icon window of an iconified window could be closed by two
+  tasks at once (the program closing the Workbench, PowerWindows itself,
+  and the program closing the iconified window). Now exactly one of them
+  closes it.
+
+* FIXED: a window that was set up twice (at start or by a rescan, after
+  the OpenWindow() patch had already handled it) got a second set of
+  PowerWindows gadgets.
+
+Known and left as it is:
+- A window opened while a CloseWorkBench() is in progress gets no iconify
+  gadget and no extra depth button until it is opened again (1.6.2 gave
+  them to it in the rescan that caused the second fault above). For that
+  short time a click on an iconify gadget on the Workbench is ignored.
+- If a window is closed while PowerWindows is still iconifying it (its
+  icon window is already open but not yet registered), that icon window
+  can be left open. Rare; left for a later version.
+- PowerWindows.prefsscanner and PowerWindows.pio are the 1.6.2 files,
+  unchanged. PowerWindowsNG is new; PWTest is the same source, rebuilt.
+
+Tested on Amigas with a PiStorm (Emu68): an A500, an A1200 and an A2000
+with OS 3.9, an A600 with OS 3.2.3. Forced overlapping
+CloseWorkBench() calls, real Workbench resets with Directory Opus running
+(language and font changes), Workbench close/open cycles without memory
+lost, PWTest, the patch/unpatch-screen hotkeys. In an acceptance series
+on the A2000 (24 runs, alternating) 1.6.2 reset the machine unexpectedly
+in 3 of 12 runs, 1.6.3 in 0 of 12. That is one machine and one test: a
+version no better than 1.6.2 would also show 0 in 12 about 3 times in
+100. Not tested: stock Workbench 3.1; a CloseScreen() that really closes
+the Workbench; a Workbench opened by a task that the task list excludes,
+or with an external screen checker; idle runs longer than about half an
+hour.
+
+
+WHAT'S NEW IN 1.6.2 (CaffeineOS)
+================================
+* The Deadlock Hunter - the small sub-task that frees a drag which got
+  stuck - now has a 16 KB stack instead of 4 KB. It normally only waits
+  for a timer, but when it does free a stuck drag it erases the drag
+  outline, and on an RTG screen that drawing goes through the RTG
+  system's graphics routines, whose stack use is not known. That only
+  happens after something has already gone wrong, so it never gets
+  exercised in normal use. On Emu68 every task switch also stores the
+  full FPU state on the task's stack: 182 bytes instead of 70 on a real
+  68040 for a task that never uses the FPU. No overflow of this stack
+  was ever seen - this is a precaution, it changes nothing else.
+
+* 21.10.2026: rebuilt with -fno-peephole2 switched on again. The amiga6
+  compiler's peephole pass turned out to have a wrong-code case of its own
+  (it drops the sign extension of a 16-bit array index; found in another
+  program, not in PowerWindows). Exchange now lists the commodity as 1.6.2
+  instead of a stale "1.3". No other changes. Checked with PWTest on stock
+  AmigaOS 3.2 (Kickstart 47.13).
+
+* 18.10.2026: the same 1.6.2 source rebuilt with the AmigaPorts "amiga6"
+  build of m68k-amigaos-gcc 6.5.0b (gcc build 20260819091705) in place of
+  the February 2025 compiler build used until now. No source changes.
+  Checked with PWTest on CaffeineOS (Kickstart 3.1 ROM) and on stock
+  AmigaOS 3.2 (Kickstart 47.13).
+
+
+WHAT'S NEW IN 1.6.1 (CaffeineOS)
+================================
+* FASTER solid sizing for programs that redraw slowly. Until now PowerWindows
+  waited until a program had completely dealt with one size step before it
+  even prepared the next - and then still needed the next mouse movement and
+  Intuition's own processing, while the program sat idle. Now one step is
+  already waiting when the program finishes the previous one. Never more than
+  one, so the program cannot be flooded (the SnoopDos problem of 1.5.7 stays
+  fixed).
+
+  Measured on a real A1200 with PiStorm against 1.6.0, same windows:
+
+      SnoopDos           40-54 ms per step  ->  22 ms
+      C: drawer          40-59 ms per step  ->  34-41 ms
+      Prefs drawer       82-90 ms per step  ->  49-91 ms
+                         (drawers: waiting for Workbench 4-12 times per
+                         drag -> 0-2)
+      RiVA               68-111 ms per step ->  46-77 ms
+      Shell              18 ms per step (unchanged - it never had to wait)
+
+  No drawing artefacts were seen, and DOpus listers are correct after release.
+
+* NEW: the complete source code is released, in the separate archive
+  PowerWindows_CaffeineOS_1.6.1_src.lha (see "SOURCE CODE" above).
+
+
+WHAT'S NEW IN 1.6.0 (CaffeineOS)
+================================
+Solid window sizing, measured and reworked: it waits for the program that
+owns the window instead of flooding it (since 1.5.8), now draws nothing into
+other programs' windows, and copes with programs that set their own size.
+
+* FIXED: solid-sizing SnoopDos still made it redraw for seconds after the
+  button was released. At the end of a resize PowerWindows still redrew the
+  window frame once, from its own task - which draws the program's own border
+  gadgets there and opens their font 26 times. SnoopDos holds up every font
+  call that does not come from itself or from input.device: one frame redraw
+  took 12.7 seconds. PowerWindows no longer redraws other programs' frames at
+  all; Intuition already does it after every size step. SnoopDos's own log now
+  shows no PowerWindows activity at all while it is being resized.
+
+* FIXED: a program that adjusts the size it is given stalled every step of a
+  solid resize. RiVA keeps its video's proportions (asked for 778x438, the
+  window became 778x445), so the window never had exactly the size
+  PowerWindows had asked for, and PowerWindows waited for it until its stall
+  limit - every single step. A step now counts as done as soon as the size has
+  changed. Terminals that snap to their character grid benefit as well.
+
+* How fast a window follows the mouse is now set by the program itself: a
+  Shell keeps up completely, a Workbench drawer needs 40 to 150 ms per step to
+  re-arrange its icons, a video player as long as it takes to rescale.
+
+Both problems were found by measuring on a real A1200 with PiStorm, with a
+debug build of PowerWindows that logs every sizing decision.
+
+
+WHAT'S NEW IN 1.5.9 (CaffeineOS)
+================================
+Quitting PowerWindows is now safe for the windows it leaves behind.
+
+* FIXED: PowerWindows gives every window's depth gadget its own code (that is
+  how it decides between front and back). After quitting, windows on screens
+  it did not manage kept that gadget - clicking it, or closing the window,
+  then ran code that was no longer there and crashed. Windows on screens it
+  did manage lost their depth gadget altogether. On quit it now replaces every
+  such gadget with an ordinary one, built exactly as Intuition builds it, on
+  every screen. The same happens when it lets go of a screen while running
+  (unpatch-screen hotkey, CloseWorkBench).
+
+* FIXED: with "MagicMenu_SH", the menu windows of an old MagicMenu kept a
+  backfill hook pointing into PowerWindows after it quit. It is now handed
+  back to what MagicMenu asked for.
+
+* NEW: should anything of PowerWindows still be in use after that, it no
+  longer unloads its code (which would crash later). It says so in a
+  requester and stays in memory until the next reboot; it can still be
+  started again.
+
+Note: PowerWindows still refuses to quit at all (the screen flashes) when
+another program patched the same functions after it, as MagicMenu does on
+CaffeineOS. That is deliberate and unchanged.
+
+
+WHAT'S NEW IN 1.5.8 (CaffeineOS)
+================================
+* FIXED: solid-sizing a program that rebuilds its whole window on every size
+  change crawled to a near-freeze, and the program went on redrawing long
+  after the button was released. SnoopDos showed it worst: it re-creates all
+  its gadgets and redraws its log for every single step. PowerWindows only
+  waited until Intuition had carried out each step, never for the program.
+  It now waits until the program has picked up its previous size change
+  before sending the next, so solid sizing runs at the program's own pace.
+  Directory Opus listers and MUI programs benefit as well. The exact final
+  size is still applied when you release the button.
+
+* CHANGED: the window frame is redrawn once, when a solid resize ends, instead
+  of after every step. That redraw was PowerWindows drawing into another
+  program's window from its own task at mouse rate - which a monitor such as
+  SnoopDos then intercepted and held up. Border gadgets such as the location
+  field of a DOpus lister may lag behind during the drag; they are in the
+  right place when you let go.
+
+* FIXED: a leftover event at the end of a drag could make PowerWindows act on
+  the drag that had just finished.
+
+* NEW default configuration: iconify gadget look NORMAL (the VISUALPREFS look
+  needs VisualPrefs), icon title font topaz/8.
+
+* PWTest 1.2 checks that a slow program is not flooded with size changes while
+  it is being solid-sized, and reports it plainly when it cannot get the mouse
+  pointer to a gadget instead of reporting a wrong measurement.
+
+
+WHAT'S NEW IN 1.5.7 (CaffeineOS)
+================================
+A code audit of the whole program. PWTest, the regression harness, was
+extended to check the fixes it can automate.
+
+* REMOVED: the "Fix AmigaGuide resize wedge" option (FixGuideWedge). The
+  wedge is a VisualPrefs bug (see "THE RESIZE WEDGE" below): without
+  VisualPrefs there is nothing to recover, and "Solid Window Sizing" still
+  avoids it if you do use VisualPrefs. The recovery code ran on every mouse
+  click and reached into another program's private data; it is gone. A
+  config that still contains the keyword loads without complaint.
+
+* FIXED: a crash (memory freed twice) when iconify gadgets were clicked in
+  quick succession. The input handler and PowerWindows' main task shared one
+  message pointer, so a click arriving while an icon was being created made
+  the main task free a message that was still waiting in its queue.
+
+* FIXED: choosing a font for the icon titles ("Font for Icon-Titles")
+  crashed PowerWindows at startup - diskfont.library was never opened.
+
+* FIXED: quitting PowerWindows while a program was showing a requester
+  crashed that program as soon as the requester was answered, because it was
+  still running PowerWindows' code. PowerWindows now waits until no program
+  is inside its code any more.
+  Note: PowerWindows refuses to quit at all (the screen flashes) when another
+  program patched the same functions after it - MagicMenu does, for one. That
+  is deliberate and unchanged; unhooking would break the other program.
+
+* FIXED: with a mouse accelerator or any commodity that adds input events
+  (FreeWheel, MCP and the like), a released mouse button could be missed -
+  the drag went on until the next click - and key presses could be lost.
+  PowerWindows only looked at the first event of each batch.
+
+* FIXED: when a program's CloseScreen() was refused because windows were
+  still open, PowerWindows had already removed itself from that screen, so
+  off-screen dragging and iconify stopped working there.
+
+* FIXED: the depth gadget could act on a window that had just been closed;
+  the icon close gadget could close another program's window when the
+  parent window could not be activated; quitting could hang on a window that
+  does not fit on the screen; ForceAutoAdjust ignored the position tags of
+  windows opened with tags; a config line longer than 256 characters
+  overflowed a buffer.
+
+* PWTest 1.1 also checks input event chains, iconify, a refused
+  CloseScreen() and - with QUITTEST - quitting while a requester is open.
+  See PWTest.readme.
+
+
+WHAT'S NEW IN 1.5.6 (CaffeineOS)
+================================
+* THE RESIZE WEDGE IS SOLVED: it is caused by VisualPrefs. With VisualPrefs
+  disabled the wedge never happens; with every other patch disabled and only
+  VisualPrefs left, it still does. It is not layers.library, not MultiView,
+  not amigaguide.datatype and not PowerWindows - all were replaced or removed
+  in turn and made no difference. See "THE RESIZE WEDGE" below.
+
+* NEW OPTION "FixGuideWedge" (on by default). PowerWindows cannot prevent the
+  wedge, but it can undo it: click a stuck AmigaGuide window and it comes back
+  - contents redraw, busy pointer clears, close gadget works again. It acts
+  only on a state that cannot occur while a layout is really running, and it
+  verifies the object's class and its control process before touching
+  anything. Turn it off in PW_Prefs if you do not want it.
+
+* FIXED: "Opaque Speed" never did anything. The counter it divides was only
+  incremented in a non-ROMHACK build, so in every CaffeineOS release the
+  setting was read and then ignored - for opaque moving as well as sizing.
+
+* FIXED: solid sizing ignored "Opaque Speed" entirely and resized the window
+  on every single mouse event. It now honours the setting like opaque moving
+  always did. Higher values mean fewer resizes per drag, which helps programs
+  that redraw expensively - Directory Opus icon listers, for instance. The
+  default of 1 keeps the previous behaviour.
+
+* "Solid Window Sizing" remains ON by default. It avoids the wedge outright by
+  driving the resize itself instead of letting Intuition's interactive sizing
+  run. If you have no VisualPrefs, or you enable FixGuideWedge, you can turn
+  it off and get smoother resizing back.
+
+
+WHAT'S NEW IN 1.5.5 (CaffeineOS)
+================================
+* CHANGED: "Solid Window Sizing" is now ON by default. It works around the
+  resize wedge - resizing an AmigaGuide/MultiView window can leave it blank
+  with a busy pointer for ever - which is the worse failure of the two. The
+  cost is that a window redraws its whole contents at every step, so listers
+  and icon-heavy drawers feel stepped rather than smooth. Switch it off if you
+  prefer smooth resizing and do not see the wedge on your machine.
+
+* The readme and guide no longer claim the wedge is the layers.library 46.2
+  MoveSizeLayer() bug. It is not: the wedge has been reproduced with layers
+  46.2 loaded, and with PowerWindows not running at all. The cause is still
+  unidentified - see "THE RESIZE WEDGE" below.
+
+
+WHAT'S NEW IN 1.5.4 (CaffeineOS)
+================================
+* PWTest, the regression harness, is now included in the archive (it was only
+  in the source before) together with PWTest.readme explaining how to use it.
+
+* CHANGED: the supplied PowerWindowsNG icon now has STARTPRI=-127 (it was -20).
+  PowerWindows must be the LAST program to patch layers.library, so it has to
+  start late - the guide says so, but the icon did not. If you already run it
+  from WBStartup with a low STARTPRI of your own, nothing changes for you.
+
+* PWTest no longer reports a failure when "Solid Window Sizing" is switched
+  off. Solid sizing steps a window while you drag it; Intuition's own outline
+  sizing changes it once at the end - so with the option off there are no live
+  steps to measure, and the size-beyond-the-screen check cannot apply either.
+  It now says so and skips those, instead of looking broken. Since the option
+  is off by default, that is what everybody would have seen first.
+
+
+WHAT'S NEW IN 1.5.3 (CaffeineOS)
+================================
+* FIXED: windows can be sized as large as you like again. Solid sizing clamped
+  the size to the window's own MaxWidth/MaxHeight - and Intuition stores the
+  SCREEN size in those fields for windows that asked for "as large as possible",
+  so nothing could be made bigger than the screen. Push a window off the left
+  edge and drag its size gadget: it now keeps growing, as it does with the
+  original PowerWindows and with MCP.
+
+* FIXED: windows whose backfill paints something lost the contents of their
+  BORDERS. PowerWindows creates each new layer behind, brings it to the front,
+  and then erases the whole layer through the application's own backfill hook -
+  and that erase covers the borders, whose gadgets are drawn by Intuition, not
+  by the application. So nothing painted them again. Symptoms: a Directory Opus
+  Magellan lister in ICON mode lost the location field from its bottom border
+  (in NAME mode, where the pattern backfill is off, it never happened), and
+  freshly opened Workbench drawers showed a strip of leftover pixels under the
+  title bar. The window frame is now redrawn once the layer work is done.
+
+* Solid moving/sizing of simple-refresh windows no longer hiccups. The pacing
+  that keeps such windows safe was also waiting for PowerWindows' OWN off-screen
+  border and iconify layers, which belong to no task and can never finish a
+  refresh - so that wait could only ever end by timing out.
+
+* The wait for a slowly repainting window is now capped in TIME rather than in
+  mouse events, so a window that redraws slowly moves at a steady rate instead
+  of crawling at its own redraw speed.
+
+* NEW: PWTest, an automated regression harness, included in this archive. It
+  drives PowerWindows by injecting real mouse events - the same code path a
+  manual drag uses - and checks that windows follow the pointer, that memory
+  comes back after a window closes, that a window can be sized past the screen,
+  and how fast it all runs. Point it at a real Workbench drawer with
+  DRAWER=<path>. See PWTest.readme. It is a testing tool: PowerWindows does not
+  need it installed.
+
+
+WHAT'S NEW IN 1.5.2 (CaffeineOS)
+================================
+* FIXED: solid moving and sizing hiccupped periodically. The pacing that keeps
+  simple-refresh windows safe was also waiting for PowerWindows' OWN off-screen
+  border and iconify layers. Those are simple-refresh too, but belong to no
+  window and no task, so nothing ever finishes their refresh - the wait could
+  only ever end by timing out. They are now skipped.
+
+* Solid move/size of a slowly repainting window is smoother. Waiting for such a
+  window to finish repainting is right, but the wait is now capped in time
+  rather than in mouse events, so a window that redraws slowly (the "Choose
+  screenmode" requester, with its long mode list) moves at a steady rate
+  instead of crawling at its own redraw speed.
+
+
+WHAT'S NEW IN 1.5.1 (CaffeineOS)
+================================
+* REMOVED from the preferences: "Don't freeze Mouse", "Mouse Speed-Factor" and
+  "Max. Speed-Period". These only ever applied to the classic build, which has
+  to fake off-screen dragging by temporarily enlarging the screen and must then
+  keep the mouse pointer inside it. This version does not do that - the ROM (or
+  AmigaOS 3.2) moves windows off-screen natively - so the three settings had no
+  effect at all. Their config keywords are still accepted, so an existing
+  powerwindows.config that mentions them still loads without complaint.
+
+* REMOVED from the preferences: "Fix shadow-problem of MagicMenu". That fix
+  rewrites a window opened with WA_BackFill = LAYERS_NOBACKFILL, which is how
+  older MagicMenu versions drew their transparent menu shadows. MagicMenu 2.35
+  paints its own background instead (it passes a real backfill hook), so the
+  fix can never trigger and is not needed. Unlike the settings above the code
+  still works, so if you run an OLD MagicMenu you can still switch it on by
+  putting "MagicMenu_SH" into powerwindows.config by hand - the keyword is
+  left in the supplied config, commented out.
+
+
+* REMOVED from the preferences: the whole "Workarounds" page. Everything on it
+  was for problems that no longer exist here - the MagicMenu shadow fix above,
+  and a screen depth-gadget offset for old MCP SysiHack setups which had been
+  disabled for years anyway.
+
+* CHANGED: "Force AutoAdjust" is now OFF by default. It pulls a window that
+  asks to open at a negative position back onto the screen, which rescues
+  programs that would otherwise fail to open - but it also overrides positions
+  you deliberately snapshotted off the left or top edge, and this version
+  supports off-screen windows natively. Switch it on if some program's window
+  refuses to appear.
+
+* The preferences GUI now only offers settings that can actually do something
+  on this system.
+
+
+WHAT'S NEW IN 1.5 (CaffeineOS)
+==============================
+* CHANGED: "Solid Window Sizing" is now OFF by default (it was introduced in
+  1.3). Solid sizing works, but every step re-lays-out and redraws the whole
+  window, which is costly on listers and icon-heavy drawers, so it can feel
+  stepped rather than smooth. Solid MOVING is unaffected and stays on. Switch
+  sizing on in the preferences if you want it.
+
+* FIXED: a system freeze that could still happen when a SIMPLE_REFRESH window
+  was merely VISIBLE. Moving any window opaquely repaints whatever it uncovers,
+  so a simple-refresh window sitting in the background (again IControl's
+  "Appearance settings") was flooded even when the window being dragged was an
+  ordinary one. The pacing now waits for EVERY simple-refresh window on the
+  screen, not only for the one being dragged.
+
+* Solid sizing now uses ChangeWindowBox() and refreshes the window frame after
+  each step, so border gadgets that Intuition repositions (such as the location
+  field of a DOpus Magellan lister) are no longer left behind at their old
+  place. Steps smaller than a few pixels are skipped while dragging; the exact
+  final size is always applied when you release.
+
+* FIXED: releasing the mouse while still moving could leave the window at a
+  slightly wrong position or size, because the final correction was worked out
+  from a request Intuition had not carried out yet.
+
+* Opaque move/size of simple-refresh windows is no longer paced by a fixed
+  delay - it now follows the window's real refresh, so it runs as fast as the
+  application can actually repaint. Noticeably better on fast hardware
+  (PiStorm/Emu68), where the old fixed delay was far longer than needed.
+
+* FIXED: dragging or sizing against a limit (the screen border, or a window's
+  own maximum) no longer turns sticky, and reversing direction responds at once.
+
+* Note: solid sizing cannot make a window larger than the screen. Intuition
+  does not allow it, and PowerWindows deliberately does not work around that.
+
+
+WHAT'S NEW IN 1.4 (CaffeineOS)
+==============================
+* NEW: "Opaque for simple-refresh windows" (config keyword OpaqueSimpleSafe).
+  SIMPLE_REFRESH windows can now be moved and sized SOLIDLY as well. Each
+  step is paced to the window's own refresh, so such a window is never
+  pushed faster than its task can repaint it. Needs "Safe Opaque", and is
+  enabled in the supplied powerwindows.config.
+
+  This matters: on AmigaOS 3.2, opaque-moving a SIMPLE_REFRESH window used
+  to FREEZE the machine - reproducible every time with IControl's "Appearance
+  settings" window. Other opaque movers have the same problem there, MCP
+  included. See "THE SIMPLE-REFRESH TEST" below.
+
+* FIXED: solid moving and sizing no longer flood Intuition with requests.
+  MoveWindow() and SizeWindow() are asynchronous - they queue a request and
+  return - so issuing one per mouse event piled up a backlog. Requests are
+  now coalesced: a new one is only sent once the window has carried out the
+  previous one, and it always asks for the LATEST position or size. As a
+  result rapid solid moving/sizing no longer consumes fast RAM while you
+  drag, no longer lags behind the pointer, and a click right after a fast
+  resize (for example on the close gadget) is served at once instead of
+  waiting for the backlog to drain.
+  (Jitter on rapid solid moves reported by Tuko.)
+
+* AmigaOS 3.2 is supported: the program runs unmodified there, adding solid
+  moving and sizing to 3.2's own off-screen dragging.
+
+* Two more languages for the preferences GUI: espanol and portugues. All
+  translations (deutsch, italiano, srpski, espanol, portugues) now include
+  the new options.
+
+
+THE RESIZE WEDGE
+================
+Resizing an AmigaGuide/MultiView window by dragging the size gadget can leave
+it blank with a busy pointer, forever. The close gadget stops responding. Only
+that window is affected; the rest of the machine keeps running.
+
+THE CAUSE IS VISUALPREFS. With VisualPrefs disabled the wedge never happens.
+With every other patch on the machine disabled and only VisualPrefs left
+running, it still happens. It is not layers.library, not MultiView, not
+amigaguide.datatype and not PowerWindows:
+
+  - layers.library 46.2 (AmigaOS 3.2) was LoadModule'd and it still wedged,
+    so the MoveSizeLayer() fix whose description matches the symptom is not
+    the answer.
+  - amigaguide.datatype 45.6 (OS 3.9) and 45.9 (OS 3.1.4) both wedge.
+  - MultiView 45.2, 45.10 and 45.22 all wedge.
+  - It wedges with PowerWindows not running at all.
+  - VisualPrefs 41.46 (2001) and 41.52 (2021) both wedge, at default settings
+    and with "Patch AmigaGuide" off.
+
+It only happens on the interactive size-gadget drag; using the zoom gadget at
+any size never wedges. It needs a window past a size threshold, which is why
+it usually takes a couple of resizes to hit. Only AmigaGuide documents are
+affected - a plain text file in the same MultiView resizes fine at any size.
+
+Inside the stuck window the datatype object still believes a layout is in
+progress, so its render method refuses to draw and the busy flag is never
+cleared. No layout is actually running.
+
+If you use VisualPrefs, "Solid Window Sizing" (on by default) avoids it
+outright - PowerWindows takes over the size gadget, so Intuition's
+interactive sizing never runs. The cost is that a window redraws its whole
+contents at every step; raise "Opaque Speed" if that is too slow for
+programs like Directory Opus. Without VisualPrefs you will never see the
+wedge. (The "Fix AmigaGuide resize wedge" option of 1.5.6 has been removed.)
+
+A caveat for solid sizing: it only applies while PowerWindows actually takes
+the resize over. If a window exceeds "Max. Screen Depth", "Max. Pixels to
+move" or "Max. Bytes to move", Intuition resizes it in the old way - wedge
+included. If you lower those limits, you narrow the workaround with them.
+Since 1.6.4 the same holds for windows that ask for IDCMP_SIZEVERIFY:
+Intuition always sizes those (see WHAT'S NEW IN 1.6.4).
+
+
+THE SIMPLE-REFRESH TEST  (AmigaOS 3.2)
+======================================
+This is where the freeze showed up, and it is 100% reproducible on AmigaOS
+3.2:
+
+  1. On AmigaOS 3.2, open Prefs/IControl and click "Appearance settings".
+  2. Drag that window around briskly.
+
+That window is SIMPLE_REFRESH - the hard case for any opaque mover. It has
+no backing store, so it must repaint itself at every step. An opaque mover
+that pushes it faster than it can repaint deadlocks Intuition and freezes
+the machine. On AmigaOS 3.2 that happens with MCP too, and with PowerWindows
+before 1.4.
+
+With "Opaque for simple-refresh windows" enabled (the default), the window
+moves solidly, showing its contents, and the machine stays alive.
+
+Should you ever meet a window that still misbehaves, switch that option off
+and turn on "No opaque for SIMPLE REFRESH Windows" (Opaque_NoSimple)
+instead: such windows are then moved as an outline again.
+
+Verified on AmigaOS 3.2 and 3.9.
+
+
+WHAT'S NEW IN 1.3 (CaffeineOS)
+==============================
+* NEW: Solid (opaque) window SIZING. Drag a window's size gadget and the
+  window is resized live, showing its contents, instead of an outline.
+  Previously PowerWindows only did opaque MOVING; sizing required MCP.
+
+* NEW: "Solid Window Sizing" option on the Opaque page of the preferences,
+  so it can be switched on and off like the other options. It uses the same
+  depth/size limits and the "Safe Opaque" setting as opaque moving.
+
+* Opaque (solid) window MOVING is now faster than MCP. Turn on "Safe
+  Opaque": the window is then moved from the main task and rapid mouse
+  movements are coalesced into a single move to the latest position.
+
+* Built for CaffeineOS: works together with the CaffeineOS ROM's pre-patched
+  intuition.library for native off-screen dragging on all four edges.
+
+* Rebuilt from source with m68k-amigaos-gcc. The external preferences
+  scanner (PowerWindows.prefsscanner) and the PrefsAttack I/O module
+  (PowerWindows.pio) were ported to the new toolchain as well.
+
+
+FEATURES
+========
+* Move windows out of the screen (all edges with the CaffeineOS ROM)
+* Solid (opaque) window MOVING, including SIMPLE_REFRESH windows
+* Solid (opaque) window SIZING (on by default; also works around a
+  layers.library resize bug - see below)
+* Iconify windows into their title bar
+* Force-drag windows from anywhere with a chosen qualifier
+* MULTI mode to iconify/de-iconify several windows at once
+* Optional forcing of SMART_REFRESH on new windows
+* Auto-adjust of windows opening at negative positions
+* Fully configurable through an MUI preferences editor
+
+
+INSTALLATION
+============
+Copy the PowerWindows drawer to a place of your choice.
+
+To start PowerWindows automatically, put its icon (or a copy) into your
+WBStartup drawer, or add a line to your User-Startup. Set the HOMEDIR
+tooltype of the PowerWindowsNG icon so it points to the PowerWindows drawer
+(so it can find powerwindows.config and PowerWindows.prefsscanner).
+
+To change settings, run PW_Prefs (needs MUI). On the Opaque page you will
+find "Opaque Move", "Safe Opaque", "Solid Window Sizing" and the new
+"Opaque for simple-refresh windows".
+
+SOLID WINDOW SIZING IS ON BY DEFAULT, and on many systems it is not just a
+matter of taste - it works around a bug in layers.library. See "THE LAYERS
+RESIZE BUG" below.
+
+The cost is that a solid resize makes the window re-layout and redraw its
+whole contents at every step. On content-heavy windows - a Directory Opus
+Magellan lister, a drawer with hundreds of icons - that is expensive enough
+to feel stepped rather than smooth. If you prefer smooth resizing of such
+windows and your layers.library is new enough not to need the workaround,
+switch "Solid Window Sizing" off.
+
+For solid moving and sizing on a modern RTG (high/true colour) Workbench,
+make sure the opaque limits are high enough: Opaque_MaxDepth = 32 and the
+Max Pixels / Max Bytes values large. The supplied powerwindows.config
+already uses suitable values, plus "Safe Opaque" and "Opaque for
+simple-refresh windows" enabled ("Solid Window Sizing" is off by default).
+
+
+REQUIREMENTS
+============
+* AmigaOS 3.x. Tested on AmigaOS 3.2 and 3.9.
+* MUI - only for the preferences editor (PW_Prefs). PowerWindows itself
+  does not need MUI.
+* Recommended: the CaffeineOS custom Kickstart ROM, for off-screen dragging
+  on all four edges.
+
+
+CREDITS
+=======
+Original PowerWindows (C) Copyright 1997-2004 by Georg Steger.
+CaffeineOS version (1.5.5) by pcotter1972@gmail.com.
+
+Thanks to Tuko for reporting the jitter on rapid solid moves, and to flype,
+for whom the simple-refresh test above is written down.
+
+See PowerWindows.guide for the full documentation and history.
+
+
+LEGAL
+=====
+PowerWindows is freely distributable. See the "Legal Stuff" node of
+PowerWindows.guide for the original terms.
