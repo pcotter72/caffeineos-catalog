@@ -1,8 +1,8 @@
                             C a f f e i n e N e t
-                                 version 3.0
+                                 version 3.4
 
                 CaffeineOS network settings in one window
-                       by Pedro Cotter, 02.12.2026
+                       by Pedro Cotter, 04.12.2026
 
 ============================================================================
 
@@ -96,6 +96,8 @@
     TCP/IP stack      lwIP (the default), Miami or RoadShow.
     Network device    the devices that are in DEVS:Networks.
                       Both choices take effect when you press Save.
+                      RoadShow needs the library of your own full version,
+                      see below.
     Status            what C:netsummary says about the network.
     Check             looks again.
     Test connection   also asks the router, the internet and the name
@@ -107,6 +109,21 @@
                       1 to 8 connections at the same time. "Automatic"
                       takes the server that answers fastest. The test
                       uses the internet and moves as much data as it can.
+
+ RoadShow
+
+    CaffeineOS may only include the demo version of RoadShow's
+    bsdsocket.library. It is meant for trying RoadShow out, not for daily
+    use, and it has caused problems on our systems. CaffeineNet does not
+    switch to it. When you choose RoadShow and press Save, it asks for the
+    bsdsocket.library of your full version and copies it to
+    SYS:Prefs/Presets/Libs. Without it the stack is not changed.
+
+    When your Amiga already uses the demo, CaffeineNet tells you so when it
+    starts; with Finish 2.17 or newer in SYS:WBStartup it opens by itself
+    after every start of the Amiga until the demo is replaced. Choose your
+    library and restart the Amiga, or change to lwIP.
+    When the network stops, the demo opens a window and waits: click OK.
 
  Wi-Fi
 
@@ -133,7 +150,10 @@
 
     Start the network when the Amiga boots
     Check for CaffeineOS updates when online (this is the check for
-                      CaffeineOS, not the one of chapter 10)
+                      CaffeineOS, not the one of chapter 10): when the
+                      Amiga boots, after "Network on" and after a start
+                      or restart of the network from CaffeineNet. You
+                      only see something when there is an update.
     Time server       the clock is set from it at every network start.
                       Test only asks for the time; "Set clock now" sets
                       the clock.
@@ -153,6 +173,46 @@
     It is off until you turn it on. Whoever knows the token can run any
     command on this Amiga: use it only in your own network and never
     forward its port.
+
+ Firewall
+
+    For lwIP only. MiamiDx and RoadShow have filters of their own. It needs
+    the lwIP of CaffeineOS with bsdsocket.library 4.114 or newer; the page
+    says so when the one you have is older.
+
+    Block incoming connections
+                      off by default. On: nobody can connect to a program
+                      on this Amiga. Connections you start yourself always
+                      work: web, mail, downloads, network drives.
+                      Connections that exist go on.
+    Allow my local network
+                      everybody in the network the Amiga is in is let in.
+    Open TCP ports, Open UDP ports
+                      for servers that run on this Amiga: single ports and
+                      ranges with commas between them, for example
+                      21, 80, 5900-5910. Up to 32 entries each. Empty: no
+                      port is open.
+    Now               whether it is on, and how much was blocked since the
+                      network started. "Check" looks again.
+
+    Save is enough, the network is not restarted.
+
+    When is it of use? Behind a home router it adds little: the router does
+    not let the internet in. It helps when the Amiga is connected directly,
+    or is in the network of somebody else.
+    In a foreign Wi-Fi (hotel, party, club) switch "Allow my local network"
+    off: everybody there is in "your" local network.
+
+    What does not work while it is on:
+     - active FTP and TFTP: the server opens the connection, or answers from
+       another port. Use passive FTP.
+     - servers on this Amiga for people outside, until their port is in the
+       list. The remote control agent (page Agent) uses TCP port 7846.
+     - a UDP program that only waits, until it has sent something itself.
+       Answers come in for 5 minutes after the last packet it sent there.
+
+    What it does not do: the Amiga still answers a ping, and a port without
+    a server still says "closed". It does not check what you load yourself.
 
 ============================================================================
 
@@ -183,6 +243,10 @@
     DOS drivers       SYS:Storage/DOSDrivers and DEVS:DOSDrivers, only
                       the network drives
     T:                logs and scripts of a start or restart
+    SYS:Prefs/Presets/Libs    bsdsocket.library: your RoadShow library,
+                      when you choose it. The demo stays beside it as
+                      bsdsocket.library.demo. When your Amiga runs the
+                      demo, SYS:Libs/bsdsocket.library is replaced too.
 
  Lines in these files that CaffeineNet does not know stay as they are.
 
@@ -210,7 +274,8 @@
                           the window cannot tell the result and says "No
                           result after 45 s".
     S:SetNetStack         needed to change the stack; without it: "the
-                          stack was not switched".
+                          stack was not switched". 1.8 or newer also
+                          refuses the RoadShow demo in a Shell.
     SYS:Prefs/Presets/lwip    needed to change to lwIP; Save says so
                           when it is missing.
     CAOSwifi.device       (or wifipi.device) needed for Scan and Wi-Fi.
@@ -329,6 +394,13 @@
  12. HISTORY
  -----------
 
+ 3.4  04.12.2026   Rebuilt with the fixed compiler. Nothing else is
+                   new.
+ 3.3  03.12.2026   The check for CaffeineOS updates also runs after a
+                   start or restart of the network from CaffeineNet.
+ 3.2  03.12.2026   Firewall page for lwIP.
+ 3.1  03.12.2026   RoadShow is only used with the library of your own
+                   full version, no longer with the demo.
  3.0  02.12.2026   The window speaks six more languages. Looks for a
                    newer version of itself through CaffeineOSDT. Shows
                    its own icon when iconified. Fits on a screen of
