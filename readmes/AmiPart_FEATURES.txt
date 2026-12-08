@@ -4,7 +4,9 @@
 
 AmiPart is a GadTools-based RDB (Rigid Disk Block) partition editor for
 AmigaOS 2.x and later (Kickstart 2.04+), with a full command-line and
-scripting interface.
+scripting interface.  One executable, no libraries beyond the ROM, 68000
+and up.  The same source also builds as a native Linux tool that works on
+disk image files and raw disks.
 
 
 --------------------------------------------------------------------------------
@@ -41,9 +43,59 @@ scripting interface.
    alongside the RDB partitions.
  * Overlap checking prevents MBR partitions from clashing with each other, with
    the RDB reserved area, or with any RDB partition.
+ * Add a PC partition straight from the normal Add dialog: on a disk with a
+   PC partition table the FileSystem list also offers FAT32 (PC), FAT16 (PC),
+   Linux (PC) and Linux Swap (PC).  Such a partition is entered in BOTH
+   tables (see "One partition in both tables" below), so the Amiga side
+   knows the space is taken; it is written with Write like any other
+   partition, is named MBR<n> instead of an Amiga device name, is never
+   formatted, and is only mounted by the Amiga when a filesystem for it is
+   present.
  * Edit or delete an MBR partition via the Edit / Delete buttons.
+ * Resize a PC partition by dragging the right edge of its bar in the map,
+   or by changing its cylinders in Edit.  Only the table entry changes: a
+   requester warns that the data inside WILL BE LOST before block 0 is
+   written.
  * Zero-out an MBR partition the same way as an RDB partition.
- * MBR writes are immediate (no separate "Write" step).
+ * MBR writes are immediate (no separate "Write" step); the CLI and
+   scripts ask Y/N first (FORCE answers yes).
+ * Old PC partition table left behind on a disk that was re-partitioned
+   for the Amiga (so a PC or other tools still show "FAT32"): detected
+   when the disk is opened, the entries that share blocks with an Amiga
+   partition or with the RDB are listed, and can be removed in one step.
+   INFO on the CLI flags them too.
+ * One partition in both tables, kept in sync: an Amiga partition can be
+   listed in the PC partition table (MBR) as well, on the same blocks - so
+   a FAT partition is found by the PC through the MBR and mounted by the
+   Amiga through the RDB.  GUI: Advanced > List in PC Table (MBR) on the
+   selected partition; CLI: MBRSHARE / MBRUNSHARE, or ADDPART ... MBRSHARE;
+   scripts: the same words.
+   - The MBR entry is written together with the RDB and follows the
+     partition from then on: resize, move, grow, shrink and delete change
+     both tables in the same Write.  Taking it out of the PC table leaves
+     the Amiga partition alone.
+   - Such a partition is one row in the list (marked +MBR; a FAT or Linux
+     one shows its PC type, a hatched bar and MBR in the Boot column), not two, and
+     its own MBR entry is never "a PC partition in the way" of it.
+   - A disk prepared this way by another tool is recognised when it is
+     opened (same blocks in both tables) and kept in sync as well; INFO
+     shows the entry as SHARED WITH <drive>.
+   - The MBR type is chosen from the DosType (FAT: FAT16 up to 2 GB, FAT32
+     LBA above; anything else: Linux) or given (MBRTYPE / TYPE).  A FAT or
+     NTFS type on an Amiga-only filesystem (DOS, PFS, SFS...) is refused,
+     and such an entry found on a disk still counts as a leftover: a PC
+     would take the partition for its own.
+   - Refused before anything is written, with the reason: no MBR beside
+     the RDB, all four entries in use, a partition reaching past 2 TB, a
+     real PC partition on some of its blocks.
+   - A disk on which nothing is shared never has its block 0 touched by
+     a table write.
+ * Amiga partitions and the RDB's own blocks are kept off PC partitions
+   everywhere: Add, Edit, Move, map drags, ADDPART and GROW skip or stop
+   at them.
+ * Zero on a PC partition clears exactly its blocks (PC partitions are
+   usually not cylinder aligned) and refuses block 0, the RDB and any
+   Amiga partition.
  * No formatting: use OS tools (Windows, Linux, or other Amiga PFS/FFS helpers)
    to format the new partition.
 
@@ -204,7 +256,11 @@ scripting interface.
  IMAGING
 --------------------------------------------------------------------------------
  * Dump a disk to an image file.
- * Write an image file back to a disk.
+ * Write an image file back to a disk (an image larger than the disk is
+   refused before anything is written).
+ * Copy a whole disk block for block onto another disk (GUI Advanced >
+   Copy Whole Disk, CLI COPYDISK), with an optional grow of the last
+   partition on a larger target.
  * Create a new, empty image of a chosen size (CREATE SIZE=<n>K/M/G), sparse on
    filesystems that support it.
  * Large files (>2 GB) require a host filesystem that can handle them; the
@@ -232,7 +288,9 @@ scripting interface.
    Needs a driver with pass-through (lide.device and others); Commodore's
    scsi.device has none.  When SMART cannot be read the screen shows the
    driver's answer.
- * Bad-block scan with per-sector error reporting.
+ * ATA IDENTIFY: model, firmware, serial number and capacity of the drive.
+ * Bad-block scan with per-sector error reporting (GUI and CLI BADBLOCKS);
+   the findings can be stored in the RDB's bad-block list.
  * Rescue scan (CLI RESCUE [DEEP]): finds surviving RDB blocks and
    FFS/OFS, PFS3 and SFS volumes on a disk whose partition table is lost
    or damaged, and prints a proposed partition table.  Ignores disk
@@ -259,7 +317,13 @@ scripting interface.
    DELPART, ADDMBR, DELMBR, ADDFS, GROW, SHRINK, SHRINKINFO, ZEROPART,
    PARTOUT / PARTIN, PARTCLONE, BACKUP / RESTORE, BACKUPEXT / RESTOREEXT,
    WRITE, INFO, CHECKRDB, VERIFYRDB / VERIFYEXT, IMAGEOUT / IMAGEIN,
-   MOUNTLIST, REBOOT.
+   MOUNTLIST, CLEARRDB, RESCUE, REBOOT.
+ * Scripts are checked strictly: an unknown or misspelled word, a keyword
+   given twice or an over-long line stops the script with the line number
+   instead of being ignored.  Values with spaces go in double quotes
+   (VOLNAME="My Disk").
+ * Return codes for use in AmigaDOS scripts: 0 done, 5 a Y/N question was
+   declined (nothing changed), 10 / 20 error.
  * Safety nets shared by GUI, CLI and scripts: a damaged (truncated) RDB
    chain is reported and writes are refused until acknowledged; RESTOREEXT
    checks that the backup belongs to the disk (geometry + product string);
@@ -272,25 +336,87 @@ scripting interface.
      immediately; no WRITE needed.  +size notation (e.g. END=+8G) converts
      a byte-size to an end cylinder relative to START.
    - DELMBR NAME=<MBR1..MBR4>: clears an MBR slot and writes immediately.
- * CLI commands: INIT=NEWMBR, ADDMBR, DELMBR.
+   - MBRSHARE NAME=<drive> [TYPE=<t>] / MBRUNSHARE NAME=<drive>: list an
+     Amiga partition in the MBR as well, or take it out; written by WRITE.
+     ADDPART ... MBRSHARE does it for a new partition.
+ * CLI commands: INIT=NEWMBR, ADDMBR, DELMBR, MBRSHARE, MBRUNSHARE.
    - INIT=NEWMBR DEV=<dev>:<unit>: same as script INIT NEW MBR.
    - ADDMBR MBRTYPE=<t> STARTCYL=<cyl> ENDCYL=<cyl|+size> [ACTIVE]: adds
      an MBR partition (device must already have an MBR from INIT=NEWMBR).
    - DELMBR NAME=<MBR1..MBR4>: removes an MBR partition.
+   - MBRSHARE NAME=<drive> [MBRTYPE=<t>] / MBRUNSHARE NAME=<drive>: as in
+     scripts, written at once.  ADDPART ... MBRSHARE for a new partition.
  * INFO (CLI and script) now includes MBR partition table when present.
  * ADDPART VOLNAME=<label> (CLI and script) quick-formats the new partition
    with the internal formatter (FFS/OFS, PFS3, SFS); SAFE forces the OS
    formatter (Amiga + real device only).
    DELDIR=<1-32> additionally enables a PFS3 deldir of that many blocks.
- * DRYRUN mode previews actions without writing.
+ * DRYRUN mode runs a whole script without writing anything, checking
+   every line against the table as it would be at that point.
  * FORCE option suppresses confirmation prompts for unattended runs.
+
+
+--------------------------------------------------------------------------------
+ SAFETY
+--------------------------------------------------------------------------------
+ * Nothing is written into a partition under a running filesystem: resize,
+   move, clone, restore, zero and format first find every mounted DOS
+   device on the blocks concerned (by device, unit and block range, not by
+   name) and take it offline, or refuse when it is in use.
+ * A new partition table is checked before it is written (overlaps,
+   partitions beyond the end of the disk, RDB blocks reaching into a
+   partition): a table that fails is refused and nothing is written.
+   GROW and SHRINK run that check before touching the filesystem.
+ * The resize engines (FFS/OFS, PFS3, SFS) either complete or leave the
+   volume as it was: changes before the commit point are undone on a write
+   error, and volumes with damaged metadata are refused, not resized.
+ * Restores are validated before the first write: an RDB backup must be a
+   checksum-valid RDB header and goes back to the block the disk's table
+   lives in; a truncated partition dump or an oversized image is refused.
+ * INIT, Clear RDB, Copy Whole Disk and image restore refuse a disk with
+   mounted partitions unless told to continue.
+ * Device access is through the device driver only - AmiPart never touches
+   controller hardware directly.
+
+
+--------------------------------------------------------------------------------
+ COMPATIBILITY
+--------------------------------------------------------------------------------
+ * Runs on Kickstart 2.04 (V37) and later, on any 68k CPU.  asl.library
+   is optional (file requesters).
+ * Tables written by HDToolBox and other partitioning tools are kept as
+   they are: fields AmiPart has no setting for (drive parameters,
+   filesystem header fields, extra DosEnvec entries) are written back
+   unchanged.
+ * Partitions with 1024-byte or larger blocks (as newer OS tools create on
+   large disks) and RDBs that do not start at block 0 are handled
+   throughout: overlap checks, resize, clone and backup work on real
+   device blocks.
+ * Disks larger than 4 GB (TD64 / NSD / SCSI-direct, chosen per driver),
+   with a fallback for drivers that reject 64-bit writes.
+ * Tables that carry drive-init code, or a damaged block chain, are
+   reported at open and are only written after an explicit acknowledge.
+ * Known network and other non-disk device drivers are hidden from the
+   device list.
+
+
+--------------------------------------------------------------------------------
+ LINUX
+--------------------------------------------------------------------------------
+ * Native command-line build (amipart): the complete CLI and script
+   engine on disk image files and raw disks - partition, format (FFS/OFS,
+   PFS3, SFS with the internal formatter), resize, clone, rescue, backup.
+ * Experimental GUI build (amipart-gui): the Amiga GUI itself in an SDL2
+   window.
+ * Backups and images are interchangeable between the Amiga and Linux
+   versions.
 
 
 --------------------------------------------------------------------------------
  LOCALIZATION
 --------------------------------------------------------------------------------
  * Full locale.library catalog support: the entire GUI, CLI and script
-   interface (~1000 strings) can be translated.
+   interface (~1700 strings) can be translated.
  * Translatable strings live in catalogs/AmiPart.cd (CatComp/FlexCat format);
    see catalogs/README.txt for the translator workflow.
  * Catalogs are searched in LOCALE:Catalogs/<lang>/ and PROGDIR:Catalogs/<lang>/.
@@ -304,6 +430,8 @@ scripting interface.
 --------------------------------------------------------------------------------
  * Write-back verification: blocks are read back after writing to detect errors.
  * Workbench launch and tooltype support, in addition to CLI launch.
- * No undo - all changes are applied only on explicit Write.
+ * Table edits are made in memory and reach the disk only on an explicit
+   Write; Undo All Changes drops them.  Operations that must write at
+   once (resize, move, clone, restore, MBR changes) say so and ask first.
 
 ================================================================================
