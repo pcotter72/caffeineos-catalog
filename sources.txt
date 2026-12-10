@@ -85,6 +85,25 @@ Archive=lha
 File=curl/C/curl.040 > SYS:C/curl
 Check=SYS:C/curl
 
+[Program:BoingTooth]
+Category=Network
+Description=Bluetooth for PiStorm with the Raspberry Pi's own chip: keyboards, mice, gamepads, serial ports, AHI audio (personal use only: BTstack)
+GitHub=mrfusion92/BoingTooth
+Asset=BoingTooth-*.lha
+Archive=lha
+File=BoingTooth/Devs/boingtooth.device > SYS:Devs/boingtooth.device
+File=BoingTooth/Devs/btserial.device > SYS:Devs/btserial.device
+File=BoingTooth/Devs/AHI/boingtooth.audio > SYS:Devs/AHI/boingtooth.audio
+File=BoingTooth/Devs/AudioModes/BOINGTOOTH > SYS:Devs/AudioModes/BOINGTOOTH
+File=BoingTooth/Devs/Firmware/BoingTooth/BCM43430A1.hcd > SYS:Devs/Firmware/BoingTooth/BCM43430A1.hcd
+File=BoingTooth/Devs/Firmware/BoingTooth/BCM43430B0.hcd > SYS:Devs/Firmware/BoingTooth/BCM43430B0.hcd
+File=BoingTooth/Devs/Firmware/BoingTooth/BCM4345C0.hcd > SYS:Devs/Firmware/BoingTooth/BCM4345C0.hcd
+File=BoingTooth/Devs/Firmware/BoingTooth/BCM4345C5.hcd > SYS:Devs/Firmware/BoingTooth/BCM4345C5.hcd
+File=BoingTooth/C/BoingTooth > SYS:C/BoingTooth
+File=BoingTooth/Prefs/BoingTooth > SYS:Prefs/BoingTooth
+Check=SYS:Devs/boingtooth.device
+ReadmeFile=BoingTooth/Docs/BoingTooth.readme
+
 [Program:PiStorm3D]
 Category=Libraries
 Description=PiStorm3D minigl.library, MiniGL 3D on the Pi 4/CM4 V3D GPU (needs RTG)
