@@ -77,6 +77,14 @@ Archive=lha
 File=UnZip/020/UnZip > SYS:C/unzip
 Check=SYS:C/unzip
 
+[Program:curl]
+Category=Network
+Description=curl command line transfer tool, HTTPS via AmiSSL (68040 build; Matthias Muench port)
+Aminet=comm/tcp/curl-8.24.0
+Archive=lha
+File=curl/C/curl.040 > SYS:C/curl
+Check=SYS:C/curl
+
 [Program:PiStorm3D]
 Category=Libraries
 Description=PiStorm3D minigl.library, MiniGL 3D on the Pi 4/CM4 V3D GPU (needs RTG)
