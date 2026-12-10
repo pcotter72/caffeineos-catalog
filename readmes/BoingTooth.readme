@@ -1,0 +1,121 @@
+Short:        Bluetooth for Amiga with PiStorm + Emu68
+Author:       BoingTooth contributors
+Uploader:     see README.md
+Type:         comm/misc
+Version:      2.0
+Architecture: m68k-amigaos >= 3.1
+Requires:     Emu68, PiStorm, Raspberry Pi with Bluetooth, AHI 4 (audio only)
+Replaces:     none
+
+BoingTooth
+==========
+
+Bluetooth for classic Amiga computers accelerated with PiStorm + Emu68.
+
+BoingTooth drives the Raspberry Pi's own Bluetooth controller (BCM43xx, HCI over
+UART) from pure 68k AmigaOS code. It needs nothing from Emu68 beyond what every
+68k driver already uses.
+
+*** NON-COMMERCIAL USE ONLY ***
+BoingTooth contains BTstack (BlueKitchen GmbH), whose license allows only
+personal, non-commercial use. The BoingTooth binaries may not be sold or bundled
+with products or SD card images for sale, unless BlueKitchen grants a commercial
+license. BoingTooth's own source code is MPL-2.0. See the files LICENSE and
+LICENSE.BTstack.
+
+What works
+----------
+ - Keyboards, mice and gamepads (classic Bluetooth HID and BLE HID), also
+   gamepads as CD32 pads through lowlevel.library.
+ - Bluetooth serial ports: btserial.device (compatible with serial.device).
+ - Audio to Bluetooth headphones through AHI (boingtooth.audio) and the headset
+   microphone.
+ - Preferences program SYS:Prefs/BoingTooth, command C:BoingTooth.
+ - File exchange with phones and computers (OBEX Object Push): C:BTObex
+   receives files into an inbox drawer and sends files from the Shell or by
+   dropping icons on its "Bluetooth" AppIcon.
+
+Requirements
+------------
+ - PiStorm with Emu68. AmigaOS 3.1 or newer. AHI 4 or newer for audio.
+ - A Raspberry Pi with Bluetooth (tested on a 3A+; other models are
+   untested).
+ - The chip firmware (.hcd files) is included, unmodified, under the Cypress EULA
+   (LICENSE.cypress); it is not MPL-2.0.
+
+Installation
+------------
+Double-click Install-BoingTooth. By hand: copy Devs/boingtooth.device and
+Devs/btserial.device to DEVS:, Devs/AHI/boingtooth.audio to DEVS:AHI,
+Devs/AudioModes/BOINGTOOTH to DEVS:AudioModes, C/BoingTooth and C/BTObex
+(with its icon) to C:, Prefs/BoingTooth to SYS:Prefs; copy
+Devs/Firmware/BoingTooth/#? to DEVS:Firmware/BoingTooth; add these lines to
+S:User-Startup (the last two for the file exchange):
+
+    C:BoingTooth START QUIET
+    Run >NIL: Stack 16384 +
+    C:BTObex SERVE
+
+Use
+---
+SYS:Prefs/BoingTooth: Search, select a device, Pair. Settings... has the global
+options; "Ctrl+Alt+Del reboots" is set per keyboard in its device settings.
+File exchange... has the settings for receiving files (inbox, who may send,
+maximum size) and starts or stops it. Files are sent from Workbench (the
+"Bluetooth" icon, Tools menu) or with BTObex SEND.
+
+C:BoingTooth:
+    BoingTooth START [WAIT] [TIMEOUT=n] [QUIET] [BAUD=n] [FIRMWARE=file] [SNOOP]
+                     [BTLOG=mask] [RESET] [NOPARK] [NODMA] [NOIRQ] [NOFLOW]
+    BoingTooth STOP [FORCE]
+    BoingTooth INFO
+    BoingTooth LOG [FOLLOW] [TO=file] [LEVEL=error|warn|info|debug]
+    BoingTooth SNOOP ON|OFF [FILE=path]
+Return codes: 0 ok, 5 warning, 10 error, 20 the device cannot be opened.
+
+C:BTObex:
+    BTObex SERVE [INBOX=dir]
+    BTObex SEND TO=device FILES=file... [QUIET]
+    BTObex STOP
+    BTObex SETTINGS
+SERVE receives files (trusted devices without asking, others with a
+requester) and never keeps Bluetooth running. SEND sends files to a paired
+device (name, alias or address). SETTINGS opens the preferences at the File
+exchange window.
+SERVE needs a 16 KB stack.
+
+Serial units are set in ENVARC:BoingTooth/btserial.config (sample: btserial.config).
+
+Limits
+------
+ - Games and demos that hit the hardware directly (most of them, WHDLoad
+   included) do not see Bluetooth keyboards and pads.
+ - The mouse wheel is sent as NewMouse events: MUI programs scroll with it,
+   Workbench and other programs need a commodity such as FreeWheel (Aminet).
+ - Audio only through AHI; Paula audio cannot be captured.
+ - A2DP latency is 150-250 ms. The headset microphone is telephone quality.
+ - Bluetooth works once S:User-Startup has run.
+ - With the Wi-Fi driver active audio may stutter.
+ - Raspberry Pi 3A+: Wi-Fi and Bluetooth share one power line. A Wi-Fi driver
+   that switches it off and on when it starts (WiFiPi.device does) stops
+   Bluetooth. The installer offers a WiFiPi.device that leaves the line alone
+   (Docs/WiFiPi). Other drivers based on WiFiPi need the same change.
+
+Troubleshooting
+---------------
+BoingTooth INFO, BoingTooth LOG, and BoingTooth SNOOP ON (open the file in
+Wireshark). A report should contain the Pi model, the output of INFO and the log.
+
+Status
+------
+Tested on a Raspberry Pi 3A+ with a PiStorm in an Amiga 500: a Bluetooth
+mouse, audio through AHI and the file exchange work. Keyboards, pads and the
+serial ports are not tested yet. Other Pi models are untested. Sending a file to a phone, the
+file arrives but one phone answered the end of the transfer with "unsupported
+media type" (still being looked at). It was written with AI assistance
+(Claude Code).
+
+License
+-------
+MPL-2.0 for BoingTooth's code; BTstack (non-commercial), Bluedroid SBC codec
+(Apache-2.0) and micro-ecc (BSD) as listed in LICENSE.
