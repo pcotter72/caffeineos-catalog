@@ -102,6 +102,9 @@ File=BoingTooth/Devs/Firmware/BoingTooth/BCM4345C5.hcd > SYS:Devs/Firmware/Boing
 File=BoingTooth/C/BoingTooth > SYS:C/BoingTooth
 File=BoingTooth/C/BTObex > SYS:C/BTObex
 File=BoingTooth/Prefs/BoingTooth > SYS:Prefs/BoingTooth
+# icons like the author's installer ((infos)): CaffeineOSDT 5.7.3+ installs them only where none is yet
+Icon=BoingTooth/Prefs/BoingTooth.info > SYS:Prefs/BoingTooth.info
+Icon=BoingTooth/C/BTObex.info > SYS:C/BTObex.info
 Check=SYS:Devs/boingtooth.device
 ReadmeFile=BoingTooth/Docs/BoingTooth.readme
 

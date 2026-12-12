@@ -39,11 +39,17 @@ READMES_USED = {}           # published readme name (lower case) -> program name
 # Part of every entry's SourceHash: raising it rebuilds all entries once
 # (2 = Readme= added, 05.11.2026).
 BUILDER_REV = '2'
+# What CaffeineOSDT can hold per entry.  5.7.2 and older keep only the first 12 File= lines and install
+# those (the rest silently dropped), so File= stays at 12 while such clients are in the field.  5.7.3
+# reads Icon= (older ones skip the key) and holds 16 files including the icons it installs.
+MAX_FILE_LINES = 12
+MAX_ICON_LINES = 4
+MAX_FILES_WITH_ICONS = 16
 
 
 # ---------------------------------------------------------------- sources.txt
 def parse_sources(path):
-    """INI-like: [Program:Name] sections, Key=Value lines, File= may repeat."""
+    """INI-like: [Program:Name] sections, Key=Value lines, File= and Icon= may repeat."""
     programs = []
     cur = None
     with open(path, encoding='latin-1') as f:     # ISO-8859-1: Amiga drawer names (01.12.2026)
@@ -55,7 +61,7 @@ def parse_sources(path):
                 kind, _, name = line[1:-1].partition(':')
                 if kind != 'Program' or not name:
                     sys.exit(f'{path}:{lineno}: unknown section {line}')
-                cur = {'Name': name, 'File': [], '_lines': []}
+                cur = {'Name': name, 'File': [], 'Icon': [], '_lines': []}
                 programs.append(cur)
                 continue
             if cur is None or '=' not in line:
@@ -63,8 +69,8 @@ def parse_sources(path):
             cur['_lines'].append(line)
             key, _, value = line.partition('=')
             key, value = key.strip(), value.strip()
-            if key == 'File':
-                cur['File'].append(value)
+            if key in ('File', 'Icon'):
+                cur[key].append(value)
             else:
                 cur[key] = value
     for p in programs:
@@ -75,6 +81,13 @@ def parse_sources(path):
             sys.exit(f"[Program:{p['Name']}]: give exactly one of GitHub=, Aminet= or URL=")
         if not p['File']:
             sys.exit(f"[Program:{p['Name']}]: at least one File= line needed")
+        if len(p['File']) > MAX_FILE_LINES:
+            sys.exit(f"[Program:{p['Name']}]: {len(p['File'])} File= lines, CaffeineOSDT 5.7.2 and older install only {MAX_FILE_LINES}")
+        if len(p['Icon']) > MAX_ICON_LINES or len(p['File']) + len(p['Icon']) > MAX_FILES_WITH_ICONS:
+            sys.exit(f"[Program:{p['Name']}]: too many Icon= lines for CaffeineOSDT 5.7.3 "
+                     f"(at most {MAX_ICON_LINES}, and at most {MAX_FILES_WITH_ICONS} File= + Icon= lines)")
+        if p['Icon'] and p['Archive'] == 'file':
+            sys.exit(f"[Program:{p['Name']}]: Icon= needs an archive (Archive=file has only one file)")
         p['_hash'] = hashlib.md5(('\n'.join(p['_lines']) + '\nrev=' + BUILDER_REV)
                                  .encode('latin-1')).hexdigest()[:12]
     return programs
@@ -308,6 +321,7 @@ def build_entry(p, source, marker, url, cache):
     blob = cache[url]
 
     files = []
+    icons = []
     with tempfile.TemporaryDirectory() as work:
         if p['Archive'] == 'file':
             if len(p['File']) != 1:
@@ -325,6 +339,14 @@ def build_entry(p, source, marker, url, cache):
                     check_src = real_src
             if not check_src:
                 raise RuntimeError(f"no File= line installs to Check={p['Check']}")
+            # Icon= (CaffeineOSDT 5.7.3+): installed only when the destination has no icon yet
+            for il in p['Icon']:
+                src, _, dest = (x.strip() for x in il.partition('>'))
+                if not dest.lower().endswith('.info') or not src.lower().endswith('.info'):
+                    raise RuntimeError(f'Icon= {il}: both sides must be .info files')
+                if any(fl.partition('>')[2].strip().lower() == dest.lower() for fl in p['File']):
+                    raise RuntimeError(f'Icon= {il}: a File= line installs {dest} already')
+                icons.append(f'{resolve(work, src)} > {dest}')
             with open(os.path.join(work, *check_src.split('/')), 'rb') as f:
                 check_bytes = f.read()
 
@@ -374,6 +396,8 @@ def build_entry(p, source, marker, url, cache):
     out.append(f'MD5={hashlib.md5(blob).hexdigest()}')
     for fl in files:
         out.append(f'File={fl}')
+    for il in icons:
+        out.append(f'Icon={il}')
     out.append(f"Check={p['Check']}")
     if readme_url:
         out.append(f'Readme={readme_url}')
