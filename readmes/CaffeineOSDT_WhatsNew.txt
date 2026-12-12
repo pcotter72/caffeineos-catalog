@@ -1,38 +1,39 @@
 ================================================================================
-CAFFEINEOSDT v5.7.3 - RELEASE NOTES
+CAFFEINEOSDT v5.7.4 - RELEASE NOTES
 ================================================================================
 Release Date: December 12, 2026
-Version String: $VER: CaffeineOSDT 5.7.3 (12.12.2026)
+Version String: $VER: CaffeineOSDT 5.7.4 (12.12.2026)
 
-Program icons
-- Up to 5.7.2 CaffeineOSDT wrote only the program files of a catalog entry,
-  never their icons: BoingTooth, for example, came without the icons of its
-  Prefs program and of C:BTObex.
-- The catalog can now name a program's icon (Icon= line). CaffeineOSDT 5.7.3
-  writes it only when there is no icon at that place yet. An icon you already
-  have is never replaced - it keeps its place on the Workbench and its tool
-  types - and it is not backed up. An icon the install added is deleted again
-  by Restore Previous. The confirmation requester lists the icons it adds.
-- Older CaffeineOSDT versions ignore the new line and install as before.
-- A program that is already installed and up to date gets its icons only when
-  you install it once more (select it, Install). Nothing is offered by itself.
-
-More files per program
-- A catalog entry can now hold 16 files (was 12). An entry with more lines
-  than fit is left out of the list (a line in T:CaffeineOSDT.log says so);
-  5.7.2 and older dropped the extra lines and installed the rest.
+Removing an old file
+- The catalog can now name a file a program no longer wants (Remove= line),
+  for example an old library that would be found instead of the program's
+  own. The first user is Directory Opus 4.21 (DOpus4NG): its install
+  removes the old SYS:Libs/dopus.library 22.22; 4.21 brings its own 22.23
+  in Stuff:Tools/DOpus/Libs.
+- The file is copied to the backup drawer first and deleted after the new
+  files are written. Restore Previous puts it back. A delete-protected file
+  is removed too.
+- A file the install writes itself is never removed, also when the catalog
+  names it through another path or assign (the two are compared as files,
+  not as names).
+- The confirmation requester lists the files that will be removed. If one
+  cannot be removed, the result says so.
+- The three new texts are English until the translations are updated; the
+  catalogs are the same as in 5.7.3.
+- Older CaffeineOSDT versions ignore the line: they install the program and
+  leave the old file where it is.
 
 Tests
-- An Amiga 500 with a PiStorm (Emu68), OS 3.9, 5.7.2 and 5.7.3 one after the
-  other with a test catalog that installs into RAM: (tools/t573.py): 5.7.2
-  installs no icon and accepts an entry with 17 files; 5.7.3 installs the
-  icon, keeps an icon that is there byte for byte, installs 12 files + 2
-  icons, leaves the 17-file entry out. Installed.db records checked.
-- The same Amiga, 5.7.3 with the real BoingTooth 2.2 archive and its catalog
-  entry, every file sent to RAM: (tools/t573b.py): 11 files + 2 icons, equal
-  to the archive, all 13 recorded.
-- Not tested: OS 3.2.3; the confirmation requester's text (the Install button
-  in the window); Restore Previous of an install with icons (the restore code
-  is unchanged; it deletes every file recorded as added); AmigaOS 3.1 without
-  a later update.
-- The catalogs are unchanged (catalog version 1, no new texts).
+- An Amiga 500 with a PiStorm (Emu68), OS 3.9, and an Amiga 600 with a
+  PiStorm (Emu68), OS 3.2.3, with a test catalog that installs into RAM:
+  (tools/t574.py): 5.7.3 leaves the old file in place; a first draft of
+  5.7.4 deleted the NEW file when the catalog named it through an assign;
+  5.7.4 removes the old file, keeps a byte-equal copy in the backup drawer,
+  records it, keeps the file it writes itself, refuses a drawer, skips a
+  file that is not there, and Restore Previous puts the old file back.
+  The confirmation and Restore requesters were checked on the screen.
+- The A600 (OS 3.2.3), tools/t574p.py: a delete-protected file is removed
+  and backed up (a plain Delete of it fails first).
+- The code was reviewed twice by a second session before the tests.
+- Not tested: the real DOpus4NG entry (its archive and catalog line were
+  checked by the catalog build only); AmigaOS 3.1 without a later update.
