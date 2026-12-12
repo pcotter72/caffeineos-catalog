@@ -1,19 +1,38 @@
 ================================================================================
-CAFFEINEOSDT v5.7.2 - RELEASE NOTES
+CAFFEINEOSDT v5.7.3 - RELEASE NOTES
 ================================================================================
-Release Date: December 4, 2026
-Version String: $VER: CaffeineOSDT 5.7.2 (04.12.2026)
+Release Date: December 12, 2026
+Version String: $VER: CaffeineOSDT 5.7.3 (12.12.2026)
 
-Rebuilt with the fixed compiler
-- The same source as 5.7.1; only the version number and date changed.
-- Built with gcc 6.5.0b from pcotter72/gcc 302ad7177:
-  fixes for wrong code of the earlier compiler, and its extra optimisation pass (bbb) is off.
-  No fault of the earlier compiler was found in CaffeineOSDT 5.7.1; the rebuild is so that
-  everything in the update comes from the fixed compiler.
-- The program is about 1 KB larger. The catalogs are unchanged (catalog version 1).
+Program icons
+- Up to 5.7.2 CaffeineOSDT wrote only the program files of a catalog entry,
+  never their icons: BoingTooth, for example, came without the icons of its
+  Prefs program and of C:BTObex.
+- The catalog can now name a program's icon (Icon= line). CaffeineOSDT 5.7.3
+  writes it only when there is no icon at that place yet. An icon you already
+  have is never replaced - it keeps its place on the Workbench and its tool
+  types - and it is not backed up. An icon the install added is deleted again
+  by Restore Previous. The confirmation requester lists the icons it adds.
+- Older CaffeineOSDT versions ignore the new line and install as before.
+- A program that is already installed and up to date gets its icons only when
+  you install it once more (select it, Install). Nothing is offered by itself.
+
+More files per program
+- A catalog entry can now hold 16 files (was 12). An entry with more lines
+  than fit is left out of the list (a line in T:CaffeineOSDT.log says so);
+  5.7.2 and older dropped the extra lines and installed the rest.
 
 Tests
-- An Amiga 600 with a PiStorm (Emu68), OS 3.9, 5.7.1 and 5.7.2 one after the
-  other: Shell arguments, programs with several files of the same name, the
-  window in all languages: no difference.
-- Not tested: AmigaOS 3.1 without a later update.
+- An Amiga 500 with a PiStorm (Emu68), OS 3.9, 5.7.2 and 5.7.3 one after the
+  other with a test catalog that installs into RAM: (tools/t573.py): 5.7.2
+  installs no icon and accepts an entry with 17 files; 5.7.3 installs the
+  icon, keeps an icon that is there byte for byte, installs 12 files + 2
+  icons, leaves the 17-file entry out. Installed.db records checked.
+- The same Amiga, 5.7.3 with the real BoingTooth 2.2 archive and its catalog
+  entry, every file sent to RAM: (tools/t573b.py): 11 files + 2 icons, equal
+  to the archive, all 13 recorded.
+- Not tested: OS 3.2.3; the confirmation requester's text (the Install button
+  in the window); Restore Previous of an install with icons (the restore code
+  is unchanged; it deletes every file recorded as added); AmigaOS 3.1 without
+  a later update.
+- The catalogs are unchanged (catalog version 1, no new texts).
