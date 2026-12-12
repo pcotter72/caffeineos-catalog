@@ -45,11 +45,14 @@ BUILDER_REV = '2'
 MAX_FILE_LINES = 12
 MAX_ICON_LINES = 4
 MAX_FILES_WITH_ICONS = 16
+# Remove= (CaffeineOSDT 5.7.4+, older ones skip the key): a file the install deletes after writing the new files
+# (backed up, put back by Restore Previous).  DOpus4NG: the old SYS:Libs/dopus.library (12.12.2026).
+MAX_REMOVE_LINES = 2
 
 
 # ---------------------------------------------------------------- sources.txt
 def parse_sources(path):
-    """INI-like: [Program:Name] sections, Key=Value lines, File= and Icon= may repeat."""
+    """INI-like: [Program:Name] sections, Key=Value lines, File=, Icon= and Remove= may repeat."""
     programs = []
     cur = None
     with open(path, encoding='latin-1') as f:     # ISO-8859-1: Amiga drawer names (01.12.2026)
@@ -61,7 +64,7 @@ def parse_sources(path):
                 kind, _, name = line[1:-1].partition(':')
                 if kind != 'Program' or not name:
                     sys.exit(f'{path}:{lineno}: unknown section {line}')
-                cur = {'Name': name, 'File': [], 'Icon': [], '_lines': []}
+                cur = {'Name': name, 'File': [], 'Icon': [], 'Remove': [], '_lines': []}
                 programs.append(cur)
                 continue
             if cur is None or '=' not in line:
@@ -69,7 +72,7 @@ def parse_sources(path):
             cur['_lines'].append(line)
             key, _, value = line.partition('=')
             key, value = key.strip(), value.strip()
-            if key in ('File', 'Icon'):
+            if key in ('File', 'Icon', 'Remove'):
                 cur[key].append(value)
             else:
                 cur[key] = value
@@ -86,6 +89,14 @@ def parse_sources(path):
         if len(p['Icon']) > MAX_ICON_LINES or len(p['File']) + len(p['Icon']) > MAX_FILES_WITH_ICONS:
             sys.exit(f"[Program:{p['Name']}]: too many Icon= lines for CaffeineOSDT 5.7.3 "
                      f"(at most {MAX_ICON_LINES}, and at most {MAX_FILES_WITH_ICONS} File= + Icon= lines)")
+        if len(p['Remove']) > MAX_REMOVE_LINES:
+            sys.exit(f"[Program:{p['Name']}]: at most {MAX_REMOVE_LINES} Remove= lines (CaffeineOSDT 5.7.4 skips the entry otherwise)")
+        dests = {fl.partition('>')[2].strip().lower() for fl in p['File']} | {il.partition('>')[2].strip().lower() for il in p['Icon']}
+        for r in p['Remove']:
+            if ':' not in r or r.endswith(('/', ':')) or '#' in r or '?' in r or '*' in r:
+                sys.exit(f"[Program:{p['Name']}]: Remove={r}: a full path of one file, no pattern")
+            if r.lower() in dests:
+                sys.exit(f"[Program:{p['Name']}]: Remove={r}: a File=/Icon= line installs that file")
         if p['Icon'] and p['Archive'] == 'file':
             sys.exit(f"[Program:{p['Name']}]: Icon= needs an archive (Archive=file has only one file)")
         p['_hash'] = hashlib.md5(('\n'.join(p['_lines']) + '\nrev=' + BUILDER_REV)
@@ -398,6 +409,8 @@ def build_entry(p, source, marker, url, cache):
         out.append(f'File={fl}')
     for il in icons:
         out.append(f'Icon={il}')
+    for r in p['Remove']:          # CaffeineOSDT 5.7.4+
+        out.append(f'Remove={r}')
     out.append(f"Check={p['Check']}")
     if readme_url:
         out.append(f'Readme={readme_url}')

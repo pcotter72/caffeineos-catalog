@@ -160,6 +160,29 @@ Archive=lha
 File=COP/COP > SYS:C/COP
 Check=SYS:C/COP
 
+[Program:DOpus4]
+Category=Tools
+Description=Directory Opus 4.21 (DOpus4NG), the classic two-lister file manager, bug-fixed; installs to Stuff:Tools/DOpus, your configuration stays
+# 12.12.2026 (Pedro): the old SYS:Libs/dopus.library (22.22) must go - 4.21 needs 22.23 and loads it from its own Libs drawer.
+# Remove= needs CaffeineOSDT 5.7.4; older versions skip that line (4.21 then still loads its own library first).
+# Check = ConfigOpus: DirectoryOpus's $VER "4.21.bd4925" has no version number the parser reads.
+Aminet=util/dopus/DOpus4NG
+Archive=lha
+File=DOpus4NG/DirectoryOpus > Stuff:Tools/DOpus/DirectoryOpus
+File=DOpus4NG/Modules/ConfigOpus > Stuff:Tools/DOpus/Modules/ConfigOpus
+File=DOpus4NG/Modules/DOpus_Disk > Stuff:Tools/DOpus/Modules/DOpus_Disk
+File=DOpus4NG/Modules/DOpus_Icon > Stuff:Tools/DOpus/Modules/DOpus_Icon
+File=DOpus4NG/Modules/DOpus_Print > Stuff:Tools/DOpus/Modules/DOpus_Print
+File=DOpus4NG/Libs/dopus.library > Stuff:Tools/DOpus/Libs/dopus.library
+File=DOpus4NG/C/DOpusRT > Stuff:Tools/DOpus/C/DOpusRT
+File=DOpus4NG/C/Split > Stuff:Tools/DOpus/C/Split
+File=DOpus4NG/C/Combine > Stuff:Tools/DOpus/C/Combine
+File=DOpus4NG/C/Checksum > Stuff:Tools/DOpus/C/Checksum
+File=DOpus4NG/S/DirectoryOpus.HLP > Stuff:Tools/DOpus/S/DirectoryOpus.HLP
+File=DOpus4NG/Docs/DirectoryOpus.guide > Stuff:Tools/DOpus/Docs/DirectoryOpus.guide
+Remove=SYS:Libs/dopus.library
+Check=Stuff:Tools/DOpus/Modules/ConfigOpus
+
 [Program:7-Zip]
 Category=Archivers
 Description=7-Zip 26 archiver, all formats (7zz for 68040/060, and the SFX module)
