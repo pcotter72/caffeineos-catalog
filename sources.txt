@@ -204,18 +204,19 @@ Check=SYS:WBStartup/Lupa
 
 [Program:AmiMSX]
 Category=Emulators
-Description=AmiMSX 5, MSX / MSX2 / MSX2+ / turbo R (beta) emulator (needs 68030+, AGA; PiStorm or another fast CPU for FM sound and turbo R)
-Aminet=misc/emu/AmiMSX5
+Description=AmiMSX 6, MSX / MSX2 / MSX2+ / turbo R emulator (needs 68030+, AGA; PiStorm or another fast CPU for FM sound and turbo R)
+Aminet=misc/emu/AmiMSX6
 Archive=lha
 File=AmiMSX/AmiMSX > Stuff:Emulators/MSX/AmiMSX/AmiMSX
 File=AmiMSX/AmiMSX Turbo R > Stuff:Emulators/MSX/AmiMSX/AmiMSX Turbo R
 File=AmiMSX/AmiMSX.guide > Stuff:Emulators/MSX/AmiMSX/AmiMSX.guide
-File=AmiMSX/AmiMSX5.readme > Stuff:Emulators/MSX/AmiMSX/AmiMSX5.readme
+File=AmiMSX/AmiMSX6.readme > Stuff:Emulators/MSX/AmiMSX/AmiMSX6.readme
 File=AmiMSX/AmiMSX4.romdb > Stuff:Emulators/MSX/AmiMSX/AmiMSX4.romdb
 File=AmiMSX/AmiMSX4.diskdb > Stuff:Emulators/MSX/AmiMSX/AmiMSX4.diskdb
 File=AmiMSX/AmiMSX2.data > Stuff:Emulators/MSX/AmiMSX/AmiMSX2.data
 File=AmiMSX/AmiMSX2.mapper > Stuff:Emulators/MSX/AmiMSX/AmiMSX2.mapper
 File=AmiMSX/Docs/CHANGES_4.x.txt > Stuff:Emulators/MSX/AmiMSX/Docs/CHANGES_4.x.txt
+Remove=Stuff:Emulators/MSX/AmiMSX/AmiMSX5.readme
 Check=Stuff:Emulators/MSX/AmiMSX/AmiMSX
 
 [Program:WHDArchiveExtractor]
