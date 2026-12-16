@@ -23,7 +23,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7   # node24 (v4 = node20, deprecated)
 
       - name: Install lhasa (for .lha archives)
         run: sudo apt-get update -q && sudo apt-get install -y -q lhasa
