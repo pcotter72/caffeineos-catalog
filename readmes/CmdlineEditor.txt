@@ -1,8 +1,8 @@
                           C m d l i n e E d i t o r
-                                version 3.41
+                                version 3.42
 
             Emu68 / PiStorm configuration editor for CaffeineOS
-                       by Pedro Cotter, 02.12.2026
+                       by Pedro Cotter, 17.12.2026
 
 ============================================================================
 
@@ -301,7 +301,8 @@
     1080p 50 Hz and 720p 50 Hz: if your display cannot show the mode,
     you may get no picture; set the resolution back from another
     computer if that happens. These are the modes for a PAL Amiga with
-    a Framethrower (chapter 8).
+    a Framethrower (chapter 8); for an NTSC Amiga Save offers the 60 Hz
+    mode of the same size instead.
 
  Raspberry Pi > Overclock
     Base frequencies and overclocking. The presets save config.txt right
@@ -337,8 +338,17 @@
                    right for the Framethrower)
     Display size   the part of the frame that is shown
     Display offset where that part starts
+    Data type      the CSI-2 data type the capture expects (mode=),
+                   not an HDMI mode. Empty = what the capture device
+                   sets: 34 for the Framethrower, 36 for the C790
+    Bits per pixel "From device" = 16 for the Framethrower, 24 for the
+                   C790; unicam.resource handles 16 and 24
 
- Save refuses a display size larger than the frame.
+ Save refuses a display size larger than the frame. Data type and bits
+ per pixel are written only when they differ from what the capture
+ device sets, so they follow a change of the capture device. A file
+ with another bits per pixel value (8 or 32) is named when it is
+ loaded; Save then writes the line without it.
 
  50 Hz HDMI output (PAL Amiga):
     The Framethrower setup guide advises a 50 Hz HDMI mode for a PAL
@@ -359,6 +369,37 @@
     PAL means: "Amiga video mode" is Force PAL, or it is "Default (ROM)"
     and the Amiga is running in PAL right now. An NTSC Amiga and the
     C790 are not asked.
+
+ 60 Hz HDMI output (NTSC Amiga):
+    An NTSC Amiga sends about 60 pictures a second. The Framethrower
+    setup guide only speaks about PAL; a 60 Hz mode is the NTSC
+    counterpart of its 50 Hz advice. So when the Framethrower is
+    enabled at boot, the Amiga is NTSC and the Resolution is set to a
+    50 Hz mode, Save asks whether to switch:
+       1080p 50 Hz                becomes 1080p 60 Hz
+       720p 50 Hz                 becomes 720p 60 Hz
+    The buttons work as for the 50 Hz question. A resolution that is
+    not set (the display's own mode) is never asked about.
+    NTSC means: "Amiga video mode" is Force NTSC, or it is "Default
+    (ROM)" and the Amiga is running in NTSC right now.
+
+ Quick Presets > NTSC crop (for NTSC Amigas only):
+    Below the NTSC picture the capture can hold old rows, which show
+    as a grey or white bar at the bottom of the HDMI picture. "NTSC
+    crop" sets Display size 720,480 and Display offset 0,47, so only
+    the NTSC picture is shown. Save writes it into the Framethrower
+    line. It is a workaround until Emu68 itself is fixed. The values
+    were found on an A600 with an NTSC display mode (Framethrower
+    firmware 81c0a62); another machine may need others.
+    Do not use it on a PAL Amiga: a PAL screen loses its top 47 and
+    bottom 49 rows and is stretched (measured on the A600). To undo
+    it, press "Full frame", which empties Display size and Display
+    offset (the whole 720x576 frame is shown again).
+    The button is greyed out unless the Amiga is NTSC (see above) and
+    the capture device is the Framethrower at 16 bits per pixel: only
+    that was measured, and at 24 bits per pixel the smaller display
+    size would get a capture buffer that is too small for the frame,
+    which Save refuses.
 
 ============================================================================
 
@@ -478,6 +519,18 @@
 
  13. HISTORY
  -----------
+
+ 3.42 (17.12.2026)
+  - Framethrower: "Mode number" is now "Data type"; its help said HDMI
+    mode, but mode= is the CSI-2 data type of the capture
+  - Bits per pixel offers From device, 16 and 24 (was 8, 16, 32);
+    a C790 line keeps a mode= or bpp= written for it
+  - mode= written as 0x22 (hex) is read as hex
+  - Framethrower on an NTSC Amiga with a 50 Hz resolution: Save offers
+    the 60 Hz mode of the same size (chapter 8)
+  - Quick Presets: "NTSC crop" hides the grey or white bar below the
+    NTSC picture (chapter 8)
+    and "Full frame" undoes it
 
  3.41 (04.12.2026)
   - Built with the fixed compiler (it had produced wrong code in other
