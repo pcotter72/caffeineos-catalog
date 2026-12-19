@@ -1,0 +1,15 @@
+EmuControl 1.6 (18.12.2026) git:e1abeda - Emu68 control panel (JIT, caches, presets) by Michal Schulz,
+with an Interpreter switch added for CaffeineOS (source: github.com/pcotter72/EmuControl, branch interp-switch;
+offered upstream as michalsc/EmuControl pull request 1).
+
+New in 1.6 (against 1.5):
+- Interpreter switch: "Interpreter" toggle in the window, INTERP / NOINTERP in a Shell (Emu68 JIT control bit 1).
+- Presets save the setting; presets saved with 1.5 leave it unchanged.
+Everything else is the same as 1.5.
+
+Contents: EmuControl. Install with CaffeineOSDT (CaffeineOS tab, Show: Components), or copy it by hand to SYS:C.
+The menu entry SYS:System/Emu68/EmuControl starts C:EmuControl and stays as it is.
+
+Tested on 19.12.2026 on four Amigas with a PiStorm (Emu68 1.1, build 47d02f4): the window on all four, the Shell
+switches on three of them (AmigaOS 3.9). At the end each machine was in the same state as before.
+Not tested: AmigaOS 3.2, Kickstart 3.1 without OS 3.9.
