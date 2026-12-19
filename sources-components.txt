@@ -61,6 +61,17 @@ File=Catalogs/portugues/CmdlineEditor.catalog > LOCALE:Catalogs/português/Cmdlin
 File=Catalogs/francais/CmdlineEditor.catalog > LOCALE:Catalogs/français/CmdlineEditor.catalog
 Check=SYS:System/Emu68/CmdlineEditor
 
+[Program:EmuControl]
+Category=Emu68
+Description=Emu68 control panel (JIT, caches, presets) by Michal Schulz, with the CaffeineOS Interpreter switch
+GitHub=pcotter72/caffeineos-catalog
+Tag=emucontrol-*
+Asset=EmuControl-*.lha
+ReadmeFile=EmuControl.txt
+Archive=lha
+File=EmuControl > SYS:C/EmuControl
+Check=SYS:C/EmuControl
+
 [Program:PowerWindows]
 Category=System
 Description=Window enhancer by Georg Steger: solid moving and sizing, off-screen dragging, iconify; the new version runs from the next boot
