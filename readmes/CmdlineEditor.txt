@@ -1,8 +1,8 @@
                           C m d l i n e E d i t o r
-                                version 3.42
+                                version 3.43
 
             Emu68 / PiStorm configuration editor for CaffeineOS
-                       by Pedro Cotter, 17.12.2026
+                       by Pedro Cotter, 20.12.2026
 
 ============================================================================
 
@@ -191,7 +191,7 @@
 
  Reset to Defaults
     Sets every option to the CaffeineOS defaults (the same settings as
-    the default config.txt 3.6). Your own Kickstart ROM path is kept.
+    the default config.txt 3.8). Your own Kickstart ROM path is kept.
     Nothing is written until you press Save. With a Framethrower
     running, the picture changes to the default settings at once.
 
@@ -290,7 +290,7 @@
     CM4 external antenna, USB OTG mode. There is no "Cmdline file"
     line any more: Emu68 9e69a86 reads nothing from cmdline.txt, so
     Save comments an existing cmdline= key out and the shipped
-    config.txt 3.6 has none.
+    config.txt 3.8 has none.
 
     There is no Total Mem option any more: Emu68 does not need
     total_mem=. Save comments out every active total_mem line, also
@@ -421,11 +421,13 @@
 
  To go back to Emu68, hold Ctrl + Amiga + Amiga for more than 3 seconds.
 
- PiStorm32lite: the stealth mode built into Emu68 1.1 does not work yet
- on an A1200 with PiStorm32lite (Emu68 issue #316). The default
- config.txt contains a "[gpio4=0]" section that loads the older stealth
- firmware while the keys are held at boot. With it, stealth mode works
- on both PiStorm32lite and PiStorm16. Leave that section in config.txt.
+ PiStorm32lite: since the CaffeineOS 18Dec update the Emu68 kernel loads
+ the stealth firmware for the PiStorm32lite itself, so stealth mode works
+ on an A1200 with PiStorm32lite as well. config.txt no longer has the
+ "[gpio4=0]" section with the line
+ "initramfs boot/ps32lite-stealth-firmware.gz". An older Emu68 kernel
+ still needs that section and that file on a PiStorm32lite: without them
+ the screen stays black in stealth mode.
 
 ============================================================================
 
@@ -519,6 +521,15 @@
 
  13. HISTORY
  -----------
+
+ 3.43 (20.12.2026)
+  - config.txt 3.8: one kernel= line for PiStorm16 and PiStorm32
+    (Emu68 tells them apart itself) instead of the [gpio4=0],
+    [gpio24=0] and [gpio24=1] sections; [gpio17=0] keeps the
+    Classic PiStorm kernel
+  - Save writes the PiStorm16/32 kernel into that line. 3.42 did
+    not save a changed kernel in such a file. Older files keep their
+    [gpio24] sections, and Save still updates them
 
  3.42 (17.12.2026)
   - Framethrower: "Mode number" is now "Data type"; its help said HDMI
