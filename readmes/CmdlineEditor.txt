@@ -1,5 +1,5 @@
                           C m d l i n e E d i t o r
-                                version 3.43
+                                version 3.44
 
             Emu68 / PiStorm configuration editor for CaffeineOS
                        by Pedro Cotter, 20.12.2026
@@ -400,6 +400,11 @@
     that was measured, and at 24 bits per pixel the smaller display
     size would get a capture buffer that is too small for the frame,
     which Save refuses.
+    Since 3.44 the crop also switches "Aspect ratio" off and says so.
+    With only 480 rows an aspect ratio stretches the picture much
+    wider: after "NTSC 16:9" (1333) the cropped picture was 2:1
+    instead of 3:2 (measured on the A600 HDMI output). The slider
+    keeps its value, so ticking "Aspect ratio" again brings it back.
 
 ============================================================================
 
@@ -521,6 +526,10 @@
 
  13. HISTORY
  -----------
+
+ 3.44 (20.12.2026)
+  - Quick Presets: "NTSC crop" switches "Aspect ratio" off. After
+    "NTSC 16:9" the cropped picture was stretched to 2:1 (chapter 8)
 
  3.43 (20.12.2026)
   - config.txt 3.8: one kernel= line for PiStorm16 and PiStorm32
