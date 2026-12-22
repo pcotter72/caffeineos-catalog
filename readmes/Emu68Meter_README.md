@@ -1,8 +1,10 @@
 # Emu68Meter
 
+![Emu68Meter](Emu68Meter.gif)
+
 A CPU meter for PiStorm / Emu68 on AmigaOS 3.x. It shows the MIPS of the 68k and of the ARM cores, the efficiency of the
 emulation, a scrolling history, and on the chip the temperature, the core voltage and the ARM clock of the Raspberry Pi.
-The status bar shows the Emu68 version, the PiStorm slot setup, the cache and JIT flags and the time since the Pi started.
+The figures at the left of the gauges are the real values: the MIPS (or percent) now, and under it the maximum. The status bar is laid out from its texts: the Emu68 version and its date on the left, and packed against the right edge `THROTTLE`/`UNDERVOLT` (only while the firmware says so), the 5 V that reach the board and the lowest it has been (`4.76/4.74`, Pi 5 family only, each red below 4.75 V), the flags IC DC VBR (red = off) and the time since the Pi started.
 
 It is a MUI 3.8 commodity that draws everything itself on a picture compiled into the program. It reads the Emu68 counters
 and the VideoCore mailbox, and writes nothing to the hardware. It works on the boards Emu68 runs on, including the
