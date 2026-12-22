@@ -162,10 +162,10 @@ Check=SYS:C/COP
 
 [Program:DOpus4]
 Category=Tools
-Description=Directory Opus 4.21 (DOpus4NG), the classic two-lister file manager, bug-fixed; installs to Stuff:Tools/DOpus, your configuration stays
-# 12.12.2026 (Pedro): the old SYS:Libs/dopus.library (22.22) must go - 4.21 needs 22.23 and loads it from its own Libs drawer.
-# Remove= needs CaffeineOSDT 5.7.4; older versions skip that line (4.21 then still loads its own library first).
-# Check = ConfigOpus: DirectoryOpus's $VER "4.21.bd4925" has no version number the parser reads.
+Description=Directory Opus 4.22 (DOpus4NG), two-lister file manager; fixes a data-loss bug of 4.17-4.21; in Stuff:Tools/DOpus, your configuration stays
+# 12.12.2026 (Pedro): the old SYS:Libs/dopus.library (22.22) must go - 4.21 needs 22.23, 4.22 (22.12.2026) needs 22.24; each loads it from its own Libs drawer.
+# Remove= needs CaffeineOSDT 5.7.4; older versions skip that line (4.2x then still loads its own library first).
+# Check = ConfigOpus: DirectoryOpus's $VER "4.22.b888b5" has no version number the parser reads.
 Aminet=util/dopus/DOpus4NG
 Archive=lha
 File=DOpus4NG/DirectoryOpus > Stuff:Tools/DOpus/DirectoryOpus
