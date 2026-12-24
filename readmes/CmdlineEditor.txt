@@ -1,8 +1,8 @@
                           C m d l i n e E d i t o r
-                                version 3.44
+                                version 3.45
 
             Emu68 / PiStorm configuration editor for CaffeineOS
-                       by Pedro Cotter, 20.12.2026
+                       by Pedro Cotter, 21.12.2026
 
 ============================================================================
 
@@ -294,7 +294,8 @@
 
     There is no Total Mem option any more: Emu68 does not need
     total_mem=. Save comments out every active total_mem line, also
-    inside sections such as [pi4].
+    inside sections such as [pi4]. Only a line inside [pi5]
+    (Raspberry Pi 5, 500, Compute Module 5) is left alone.
 
  Raspberry Pi > Display
     HDMI group and resolution. The 2160x1440 mode needs a Pi 4 or CM4.
@@ -400,11 +401,27 @@
     that was measured, and at 24 bits per pixel the smaller display
     size would get a capture buffer that is too small for the frame,
     which Save refuses.
-    Since 3.44 the crop also switches "Aspect ratio" off and says so.
-    With only 480 rows an aspect ratio stretches the picture much
-    wider: after "NTSC 16:9" (1333) the cropped picture was 2:1
-    instead of 3:2 (measured on the A600 HDMI output). The slider
-    keeps its value, so ticking "Aspect ratio" again brings it back.
+    Since 3.45 the crop also sets "Aspect ratio" to 846. Each captured
+    sample is one hires pixel, and an NTSC hires interlace pixel is
+    narrower than it is tall (22/26 in Commodore's figures, Amiga Mail
+    Vol 2, "Finding the Aspect Ratio"). So the 720x480 picture is shown
+    609x480, about 1.27:1, so circles should stay round. The value is
+    computed, not measured. 3.44 switched the aspect off (1.5:1, about
+    18% too wide); 3.43 kept any aspect, so after "NTSC 16:9" the
+    picture was 2:1 (measured on the A600 HDMI output). A PAL hires
+    interlace pixel is square, so PAL needs no aspect ratio.
+    The crop also switches "Integer scaling" off, as the 16:9 presets
+    always did: this editor never combines it with an aspect ratio.
+
+ Quick Presets > NTSC 16:9:
+    When "NTSC crop" is possible (see above), "NTSC 16:9" sets the
+    same crop with "Aspect ratio" 1185: 853x480, which fills a 16:9
+    screen exactly, like "PAL 16:9" (1422) does with the PAL frame. It
+    gives the same result whether "NTSC crop" was pressed before or
+    not. Otherwise it only sets "Aspect ratio" 1333, as before.
+    With a live Framethrower both presets send the whole change at
+    once, and only when the Amiga is running in NTSC; on a PAL boot
+    they apply after the restart.
 
 ============================================================================
 
@@ -526,6 +543,16 @@
 
  13. HISTORY
  -----------
+
+ 3.45 (21.12.2026)
+  - Quick Presets: "NTSC crop" sets "Aspect ratio" to 846, the shape
+    of an NTSC pixel (3.44: off, 1.5:1, too wide); "NTSC 16:9" uses
+    the crop with 1185 for an exact 16:9 picture, in either order
+    (chapter 8)
+  - A live Framethrower gets each preset as one change, and nothing
+    on a PAL boot; "Full frame" no longer shows a moment of a wrong
+    frame
+  - Save leaves total_mem= inside a [pi5] section alone (chapter 7)
 
  3.44 (20.12.2026)
   - Quick Presets: "NTSC crop" switches "Aspect ratio" off. After
