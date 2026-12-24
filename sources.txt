@@ -116,6 +116,14 @@ Archive=lha
 File=PiStorm3D/bin/minigl.library > SYS:Libs/minigl.library
 Check=SYS:Libs/minigl.library
 
+[Program:mpega.library]
+Category=Libraries
+Description=Fast MP3 decoder library for music players, 68020+, no FPU (lieff, Matthias Muench)
+Aminet=util/libs/mpega_minimp3
+Archive=lha
+File=mpega_minimp3/Libs/mpega.library > SYS:Libs/mpega.library
+Check=SYS:Libs/mpega.library
+
 # ---- OpenGL ES for PiStorm (ladislawv): library + its shader compiler in SYS:Libs ----
 # CaffeineOS 9318 ships both and assigns OGLES2Cache:/OGLES3Cache: -> Stuff:myfiles (S:Startup-Sequence);
 # without the assign the compiled shaders go to T:. Their $VER has no git id, so a new build with the SAME
