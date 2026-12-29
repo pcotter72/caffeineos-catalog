@@ -1,18 +1,25 @@
 # Emu68Meter
 
-![Emu68Meter](Emu68Meter.gif)
+![Emu68Meter](Emu68Meter-0.6.png)
 
-A CPU meter for PiStorm / Emu68 on AmigaOS 3.x. It shows the MIPS of the 68k and of the ARM cores, the efficiency of the
-emulation, a scrolling history, and on the chip the temperature, the core voltage and the ARM clock of the Raspberry Pi.
+A CPU meter for PiStorm / Emu68 on AmigaOS 3.x. It shows the MIPS of the 68k, of the PowerPC and of the ARM cores, the
+efficiency of the emulation, a scrolling history, and on the chip the temperature, the core voltage and the ARM clock of the Raspberry Pi.
 The figures at the left of the gauges are the real values: the MIPS (or percent) now, and under it the maximum. The status bar is laid out from its texts: the Emu68 version and its date on the left, and packed against the right edge `THROTTLE`/`UNDERVOLT` (only while the firmware says so), the 5 V that reach the board and the lowest it has been (`4.76/4.74`, Pi 5 family only, each red below 4.75 V), the flags IC DC VBR (red = off) and the time since the Pi started.
 
 It is a MUI 3.8 commodity that draws everything itself on a picture compiled into the program. It reads the Emu68 counters
-and the VideoCore mailbox, and writes nothing to the hardware. It works on the boards Emu68 runs on, including the
-Compute Module 5.
+and asks the VideoCore through `mailbox.resource`, and writes nothing to the hardware. It works on the boards Emu68 runs
+on, including the Compute Module 5.
+
+It is made to take nothing from the other programs: the process that draws only reads counters. What the VideoCore knows
+(temperature, voltages, throttling) is asked by a process of its own, of priority -1, one request every 200 ms. The ARM
+clock comes from the counters (cycles over the time the core was awake), without a wait. The PPC row lives when Emu68
+has its PowerPC JIT (`powerpc.library`, `dtoverlay=emu68,ppc_enable`); a third process reads its counters twice a second.
+Without it the row stays dark.
 
 ## Requirements
 
 - AmigaOS 3.x with MUI 3.8 and Emu68 (68020 or better)
+- `mailbox.resource` (in the ROM of Emu68) for the voltages and the throttling flags; without it they show `?`
 - an RTG screen of 15 bits or more
 
 ## Usage
