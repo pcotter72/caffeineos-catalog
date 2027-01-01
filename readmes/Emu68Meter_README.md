@@ -11,7 +11,7 @@ and asks the VideoCore through `mailbox.resource`, and writes nothing to the har
 on, including the Compute Module 5.
 
 It is made to take nothing from the other programs: the process that draws only reads counters. What the VideoCore knows
-(temperature, voltages, throttling) is asked by a process of its own, of priority -1, one request every 200 ms. The ARM
+(temperature, voltages, throttling) is asked by a process of its own, of priority 0, one request a second on every board, never two at once (the temperature every two seconds, the voltages and the throttling every four). The ARM
 clock comes from the counters (cycles over the time the core was awake), without a wait. The PPC row lives when Emu68
 has its PowerPC JIT (`powerpc.library`, `dtoverlay=emu68,ppc_enable`); a third process reads its counters twice a second.
 Without it the row stays dark.
